@@ -6,3 +6,4 @@ One row per feature a person can use, with the cheapest real proof that it works
 |---|---|---|---|
 | Commits, pushes and risky commands are stopped | Claude Code tries one | `npm run test:setup` | HUB-00 |
 | Setup files stay valid | Every PR | `npm run check` | HUB-00 |
+| The home page opens | Go to `/` | `npm run dev`, then open http://localhost:3000 and see the LearnHere heading | HUB-00B |

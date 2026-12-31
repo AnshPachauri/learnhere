@@ -17,13 +17,25 @@ The source of truth for flows. Names follow `docs/schema.md` and `docs/contracts
 
 | Part | Choice | Status |
 |---|---|---|
-| App | Next.js, TypeScript | 🟡 |
-| Database | Neon Postgres, Prisma | 🟡 |
-| Validation | Zod | 🟡 |
-| Tests | Vitest, Playwright for screens | 🟡 |
-| Hosting | Vercel | 🟡 |
+| Runtime | Node 26 | ✅ |
+| App | Next.js, TypeScript | ✅ |
+| Database | Neon Postgres, Prisma | ✅ |
+| Validation | Zod | ✅ |
+| Tests | Vitest | ✅ |
+| Screen tests | Playwright | 🟡 |
+| Hosting | Vercel | ✅ |
 | Whiteboard | Excalidraw | 🟡 |
 | Login, file storage, note editor | | ❓ |
+
+### Why these choices
+
+- **Postgres, not MongoDB:** notes, versions, blocks, sources and recall questions are closely related, and the database can enforce those links.
+- **Node 26, one version everywhere:** pinned in `.nvmrc`, which CI reads, and in `engines`. Prisma 8 and Vitest 5 do not support Node 25.
+- **TypeScript stays on 6.0.x:** `eslint-config-next` 16.5 and `typescript-eslint` 8 need a version below 6.1.
+- **ESLint stays on 9:** `eslint-plugin-react` 7, which `eslint-config-next` brings in, supports ESLint up to 9. ESLint 9 no longer gets updates, so move to 10 as soon as that plugin allows it.
+- **Next.js may not edit `AGENTS.md`:** `next dev` adds its own rules there by default, which breaks the 60-line limit. Both switches are off in `next.config.ts`.
+
+Before upgrading TypeScript or ESLint, run `npm view eslint-config-next peerDependencies` and `npm view eslint-plugin-react peerDependencies`.
 
 ## Layers
 

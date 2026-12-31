@@ -4,17 +4,17 @@ Capture, understand, revise and teach, in one app.
 
 ## Status
 
-Agent setup and design docs only. The app starts with ticket HUB-00B.
+HUB-00B is in progress: the app has a home page and its checks. No database or login yet.
 
 ## First-time setup
 
-You need Node 22 or newer, Git and Claude Code.
+You need Node 26, Git and Claude Code. `.nvmrc` pins the version: run `fnm use` or `nvm use`.
 
-1. Put these files in the root of the empty `learnhere` repo.
+1. Clone the repo and run `npm ci`.
 2. Run `npm run check`. Every line should say `ok`.
-3. Commit and push to `main`.
+3. Run `npm run dev` and open http://localhost:3000.
 4. Open Claude Code in this folder and trust the folder when asked.
-5. Run `/build-ticket HUB-00B`. It shows a plan and waits for you.
+5. Run `/build-ticket` with the ticket ID. It shows a plan and waits for you.
 
 ## The loop
 
@@ -35,6 +35,7 @@ When a ticket's last step is approved, push the branch and open the PR yourself.
 | `.claude/skills/` | Commands you type, such as `/build-ticket` |
 | `.claude/agents/` | Helpers with a fresh view: tests, code review, security review |
 | `.claude/hooks/` | Stops commits, pushes and destructive commands |
+| `src/app/` | Pages and routes |
 | `scripts/` | The checks that `npm run check` and CI run |
 
 The command hook prevents accidents. It is not a security sandbox.

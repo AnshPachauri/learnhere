@@ -4,12 +4,35 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": "26.x"
   },
   "scripts": {
     "check": "node scripts/check.mjs",
     "validate:setup": "node scripts/validate-setup.mjs",
     "scan:secrets": "node scripts/scan-secrets.mjs",
-    "test:setup": "node --test tests/setup/guard-command.test.mjs"
+    "test:setup": "node --test tests/setup/guard-command.test.mjs",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "format": "prettier --write src next.config.ts eslint.config.mjs vitest.config.ts tsconfig.json .prettierrc.json",
+    "format:check": "prettier --check src next.config.ts eslint.config.mjs vitest.config.ts tsconfig.json .prettierrc.json",
+    "lint": "eslint . --max-warnings 0",
+    "types": "next typegen && tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
   }
 }
