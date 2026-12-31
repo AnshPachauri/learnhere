@@ -24,7 +24,7 @@ Status: ⬜ not started · 🔨 in progress · ✅ approved by Ansh
 | 0.4a | Error shape, error codes, one wrapper for every API route, safe logging, unknown API paths | An unknown API route returns `ROUTE_NOT_FOUND`; an unexpected error returns a generic 500 whose request ID is in the log, and its message is in neither | ✅ |
 | 0.4b | Layer rule and wrapper rule, with their tests | Importing Prisma from a page fails the checks; so does an API route without the wrapper, or with a route pattern that does not match its folder | ✅ |
 | 0.5a | Deployment code: Vercel region and build command, a variable check before the Vercel build, pool settings for Vercel, `docs/deploy.md` | `npm run build:vercel` fails on a missing or invalid variable without printing it; GitHub CI still passes without secrets; nothing changes in local work | ✅ |
-| 0.5b | Vercel and Neon (Ansh connects the accounts, after the PR is merged) | The health check passes on the live URL, also after the database has slept; a missing or invalid variable fails the deployment while the live site keeps working; a rollback and the way back were tried; `main` accepts changes only through a PR with a green `check` | ⬜ |
+| 0.5b | Vercel and Neon (Ansh connects the accounts, after the PR is merged) | The health check passes on the live URL, also after the database has slept; a missing or invalid variable fails the deployment while the live site keeps working; a rollback and the way back were tried; `main` accepts changes only through a PR with a green `check` | 🔨 |
 
 ## HUB-01: Login and roles
 

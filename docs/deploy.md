@@ -1,6 +1,6 @@
 # Deploying
 
-The app runs on Vercel, the database on Neon, both in Singapore. Ansh does every click and pastes every secret. Never put a database URL in this repo, a PR, an issue or a chat.
+The app runs on Vercel, the database on Neon, both in Singapore. The live site is https://learnhere-akp.vercel.app. Ansh does every click and pastes every secret. Never put a database URL in this repo, a PR, an issue or a chat.
 
 | Vercel environment | Built from | Neon project |
 |---|---|---|
@@ -18,7 +18,7 @@ Do this after the HUB-00B pull request is merged, so that `main` has the app.
 1. Create a project named `learnhere`: Postgres 18, AWS, Singapore. The region cannot be changed later.
 2. Create a second project named `learnhere-preview` with the same choices.
 3. In each project, open **Connect**, keep **Connection pooling** on, and copy the string. Its host contains `-pooler`.
-4. In each string, change `sslmode=require` to `sslmode=verify-full`. The app then also checks that it is talking to the real server. The deployment fails without it.
+4. Neon gives `sslmode=require`. Change it to `sslmode=verify-full` in **both** strings. The app then also checks that it is talking to the real server. The deployment fails without it.
 
 Keep both strings in a password manager.
 
@@ -35,12 +35,13 @@ Keep both strings in a password manager.
 
 1. **Add New → Project**. When GitHub asks, give Vercel access to this repo only.
 2. Import the repo. Leave the build settings alone: `vercel.json` sets the region and the build command. Add no variables yet.
-3. Press **Deploy**. It must fail, and the build log must say `DATABASE_URL is missing`. This proves the check works.
+3. Press **Create Project**. The deployment must fail, and the build log must say `DATABASE_URL is missing`. This proves the check works.
 4. **Settings → Environment Variables**: add `DATABASE_URL` with the `learnhere` string, marked sensitive, for **Production** only.
-5. Add `DATABASE_URL` again with the `learnhere-preview` string, marked sensitive, for **Preview** only.
+5. Add `DATABASE_URL` again with the `learnhere-preview` string, marked sensitive, for **Preview** only. Choose the Preview environment and no single branch, so that every preview gets it.
 6. **Settings → Security**: check that **Git Fork Protection** is on.
 7. **Deployments**: open the failed one and press **Redeploy**.
-8. Open `/api/health` on the live URL. It must show `{"status":"ok","db":"up"}`.
+8. **Settings → Domains**: set the short domain, `learnhere-akp.vercel.app`.
+9. Open `/api/health` on the live URL. It must show `{"status":"ok","db":"up"}`.
 
 A changed variable only reaches new deployments, so redeploy after changing one.
 
