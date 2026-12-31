@@ -19,7 +19,7 @@ The source of truth for flows. Names follow `docs/schema.md` and `docs/contracts
 |---|---|---|
 | Runtime | Node 26 | ✅ |
 | App | Next.js, TypeScript | ✅ |
-| Database | Neon Postgres, Prisma | ✅ |
+| Database | Postgres 18 on Neon, Docker locally; Prisma 8 | ✅ |
 | Validation | Zod | ✅ |
 | Tests | Vitest | ✅ |
 | Screen tests | Playwright | 🟡 |
@@ -30,6 +30,9 @@ The source of truth for flows. Names follow `docs/schema.md` and `docs/contracts
 ### Why these choices
 
 - **Postgres, not MongoDB:** notes, versions, blocks, sources and recall questions are closely related, and the database can enforce those links.
+- **Postgres 18:** Neon's default for new projects, and the same major version runs locally.
+- **Prisma 8, although it is new:** it became stable on 22 December 2026. Starting on 7 would mean a large migration later, because 8 replaces the generated client with a contract. The cost is more packages and fewer guides. **Review this choice at the end of HUB-01.**
+- **Prisma packages share one exact version:** they only work together on the same release, so upgrade them all at once.
 - **Node 26, one version everywhere:** pinned in `.nvmrc`, which CI reads, and in `engines`. Prisma 8 and Vitest 5 do not support Node 25.
 - **TypeScript stays on 6.0.x:** `eslint-config-next` 16.5 and `typescript-eslint` 8 need a version below 6.1.
 - **ESLint stays on 9:** `eslint-plugin-react` 7, which `eslint-config-next` brings in, supports ESLint up to 9. ESLint 9 no longer gets updates, so move to 10 as soon as that plugin allows it.
@@ -44,6 +47,13 @@ Before upgrading TypeScript or ESLint, run `npm view eslint-config-next peerDepe
 - The build does not run the check, so CI needs no secrets. Call `getEnv()` inside a function, never while a file is being imported.
 - Only `src/server/env.ts` reads app variables from `process.env`. It is server only, and lint blocks `process.env` elsewhere in `src`, which also rules out `NEXT_PUBLIC_` variables.
 
+## Database
+
+- `npm run db:up` starts Postgres from `compose.yaml` on port 5433 and waits until it is healthy. `npm run db:down` stops it and keeps the data. CI must use the same file.
+- The contract is `src/server/prisma/contract.prisma`. After changing it, run `npm run contract:emit` and commit `contract.json` and `contract.d.ts` with it. `npm run check` fails if they are out of date.
+- Prisma commands read `.env.local` through `prisma.config.ts`. A variable already set in the shell wins.
+- Inside `src`, only repositories and `src/server/db.ts` may import Prisma. Step 0.4 turns this into a check.
+
 ## Layers
 
 | Layer | Folder | Does |
@@ -51,7 +61,7 @@ Before upgrading TypeScript or ESLint, run `npm view eslint-config-next peerDepe
 | Pages and routes | `src/app` | HTTP in and out only |
 | Components | `src/components` | Screens |
 | Services | `src/server/services` | Rules and access checks |
-| Repositories | `src/server/repositories` | The only code that uses Prisma |
+| Repositories | `src/server/repositories` | The only code that uses Prisma, through `src/server/db.ts` |
 | AI | `src/server/ai` | The only code that calls Claude |
 | Shared | `src/shared` | Zod schemas, types, error codes |
 

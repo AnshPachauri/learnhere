@@ -18,8 +18,9 @@ Status: ⬜ not started · 🔨 in progress · ✅ approved by Ansh
 | Step | What | Done when | Status |
 |---|---|---|---|
 | 0.1 | Next.js + TypeScript strict, lint, format, Vitest | A home page opens; `npm run check` also runs format, lint, types, tests and build | ✅ |
-| 0.2 | Environment config checked with Zod | A missing variable stops the app with a clear message that never prints a value | 🔨 |
-| 0.3 | Prisma + local Postgres, `GET /api/health` | Returns `{ status: "ok", db: "up" }`; with the database stopped, 503 and `db: "down"` | ⬜ |
+| 0.2 | Environment config checked with Zod | A missing variable stops the app with a clear message that never prints a value | ✅ |
+| 0.3a | Local Postgres in Docker, Prisma config, empty contract, command guard rules | `npm run db:up` starts a healthy database and data survives `npm run db:down`; the checks fail when the generated contract files are out of date | 🔨 |
+| 0.3b | `db.ts`, `GET /api/health`, database tests, CI | Returns `{ status: "ok", db: "up" }`; with the database stopped, 503 and `db: "down"` within 3 seconds; 20 calls against a silent database leave no stuck connections; CI starts the database with `npm run db:up`; with it off, `npm run check` says "run npm run db:up" | ⬜ |
 | 0.4 | Error shape, error codes and layer check | An unknown API route returns `ROUTE_NOT_FOUND`; importing Prisma from a page fails the checks | ⬜ |
 | 0.5 | Vercel and Neon (Ansh connects the accounts) | The health check passes on the live URL; on Vercel, a missing or invalid variable fails the deployment, so a broken version never replaces a working one; GitHub CI still passes without secrets | ⬜ |
 

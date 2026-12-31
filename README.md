@@ -4,11 +4,11 @@ Capture, understand, revise and teach, in one app.
 
 ## Status
 
-HUB-00B is in progress: the app has a home page, its checks and a config check at startup. No database or login yet.
+HUB-00B is in progress: the app has a home page, its checks and a config check at startup. A local database runs, but the app does not use it yet.
 
 ## First-time setup
 
-You need Node 26, Git and Claude Code. `.nvmrc` pins the version: run `fnm use` or `nvm use`.
+You need Node 26, Docker, Git and Claude Code. `.nvmrc` pins the version: run `fnm use` or `nvm use`.
 
 1. Clone the repo and run `npm ci`.
 2. Run `npm run check`. Every line should say `ok`.

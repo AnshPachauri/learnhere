@@ -8,3 +8,5 @@ One row per feature a person can use, with the cheapest real proof that it works
 | Setup files stay valid | Every PR | `npm run check` | HUB-00 |
 | The home page opens | Go to `/` | `npm run dev`, then open http://localhost:3000 and see the LearnHere heading | HUB-00B |
 | A bad environment variable stops the app with a clear message | Start the app without `DATABASE_URL` | `src/server/parse-env.test.ts`; in a copy without `.env.local`, `npm run dev` exits and names the variable | HUB-00B |
+| The local database keeps its data | `npm run db:up`, `npm run db:down` | Write a row, run `db:down` then `db:up`, read it back | HUB-00B |
+| Database types match the contract | Change `src/server/prisma/contract.prisma` | `npm run check:contract` fails until `npm run contract:emit` is run | HUB-00B |
