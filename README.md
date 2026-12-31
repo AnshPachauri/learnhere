@@ -40,4 +40,4 @@ When a ticket's last step is approved, push the branch and open the PR yourself.
 | `src/app/` | Pages and routes |
 | `scripts/` | The checks that `npm run check` and CI run |
 
-The command hook prevents accidents. It is not a security sandbox.
+The command hook prevents common accidents. It compares the text of shell commands with known patterns, so it cannot catch every trick: a script, a variable or an unusual spelling gets past it. It does not see other tools, such as a connected Vercel or GitHub integration. It is not a security sandbox. Read what you approve, and keep production secrets off this machine.

@@ -9,7 +9,8 @@ const envSchema = z.object({
       error: "must start with postgresql:// or postgres://",
       abort: true,
     })
-    .refine((url) => URL.canParse(url), { error: "is not a valid URL" }),
+    .refine((url) => URL.canParse(url), { error: "is not a valid URL", abort: true })
+    .refine((url) => new URL(url).hostname !== "", { error: "has no host" }),
 });
 
 export type Env = z.infer<typeof envSchema>;

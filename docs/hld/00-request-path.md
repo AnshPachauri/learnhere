@@ -1,4 +1,7 @@
-# 00: Request path 🟡
+# 00: Request path
+
+✅ built in HUB-00B: `apiRoute`, request IDs, the error shape and safe logs.
+🟡 not built yet: the origin check, session and role checks (HUB-01), input validation and mappers (HUB-02).
 
 ```mermaid
 flowchart TB
@@ -18,10 +21,13 @@ flowchart TB
     svc -->|"mapper"| ok[\"Response"\]
 ```
 
-## Rules
+## Rules 🟡
 
 - The user comes from the session only. Nothing in the path, query or body can change who is asking.
 - Services check access again. A route that forgets its check still cannot leak data, because repositories require `ownerId`.
+
+## Rules ✅
+
 - Every API route is built with `apiRoute` from `src/server/http/api-route.ts`. It makes the request ID and turns errors into responses.
 - `ApiError` is for expected errors: it becomes its response and is not logged.
 - Any other error is logged with the request ID, method, route pattern, error type, safe error code and places in the code. The browser gets a generic message and that ID.

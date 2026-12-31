@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { findProblem } from "../../.claude/hooks/guard-command.mjs";
@@ -23,6 +24,7 @@ const blocked = [
   "npx prisma db push --accept-data-loss",
   "npx prisma migrate deploy",
   "npx prisma db update",
+  "npx prisma --yes db update",
   "npx prisma db update --delete User",
   "npx prisma db update --dry-run && npx prisma db update",
   "docker compose down -v",
@@ -38,6 +40,34 @@ const blocked = [
   "cat .env",
   "cat ./.env.local",
   "Get-Content .env",
+  "git diff --no-index /dev/null .env.local",
+  "git diff --no-index -- docs /tmp/copy",
+  "git diff --output=AGENTS.md",
+  "git log -p --output AGENTS.md",
+  "git show HEAD:.env",
+  "sed -n 1p .env.production",
+  "cat .env*",
+  "cat <.env",
+  "node --env-file=.env.local app.mjs",
+  "cat .env.example .env.local",
+  "npx prisma migrate dev --name notes",
+  "npx prisma db migrate --db postgresql://localhost/x",
+  "npx prisma db migrate --dry-run",
+  "npx prisma --yes db migrate",
+  "npx prisma@8.0.1 db init",
+  "npx prisma db push",
+  "npx prisma db sign",
+  "npx prisma deploy",
+  "vercel deploy --target production",
+  "vercel --target=production",
+  "vercel promote x",
+  "vercel rollback",
+  "vercel redeploy x",
+  "npx vercel@latest env pull",
+  "vercel pull",
+  "gh api -X PUT repos/a/b/pulls/1/merge",
+  "gh api repos/a/b/pulls/1/merge --method=PUT",
+  "gh api graphql -f query=x",
   "rm -rf .git",
   "rm -rf .",
   "Remove-Item -Recurse -Force .git",
@@ -51,8 +81,16 @@ const allowed = [
   "git checkout -b feat/x",
   "git restore --staged src/app",
   "npm run check",
-  "npx prisma migrate dev --name notes",
   "npx prisma db update --dry-run",
+  "npx prisma db verify",
+  "npx prisma migration plan",
+  "npm run build:vercel",
+  "cat vercel.json",
+  "vercel logs x",
+  "gh api repos/a/b/pulls/1",
+  "gh api -X GET search/issues -f q=x",
+  "git diff --stat -- .env.example",
+  "grep -rn process.env src",
   "npx prisma contract emit",
   "npm run db:up",
   "npm run db:down",
@@ -72,6 +110,12 @@ for (const command of allowed) test(`allows: ${command}`, () => assert.equal(fin
 
 const hook = fileURLToPath(new URL("../../.claude/hooks/guard-command.mjs", import.meta.url));
 const runHook = (input) => spawnSync(process.execPath, [hook], { input, encoding: "utf8" });
+
+test("no pre-approved git diff takes free arguments", () => {
+  const settings = JSON.parse(readFileSync(new URL("../../.claude/settings.json", import.meta.url), "utf8"));
+  const open = settings.permissions.allow.filter((rule) => /^Bash\(git diff\b.*\*/.test(rule));
+  assert.deepEqual(open, []);
+});
 
 test("the hook exits with 2 and gives a reason when it blocks", () => {
   const result = runHook(JSON.stringify({ tool_name: "Bash", tool_input: { command: "gh pr merge 3" } }));

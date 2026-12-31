@@ -6,7 +6,7 @@ The source of truth for flows. Names follow `docs/schema.md` and `docs/contracts
 
 | File | Component | Ticket | Status |
 |---|---|---|---|
-| `docs/hld/00-request-path.md` | What every request goes through | HUB-00B | 🟡 |
+| `docs/hld/00-request-path.md` | What every request goes through | HUB-00B | ✅ errors and logs · 🟡 origin, login, input |
 | `docs/hld/01-auth.md` | Login and roles | HUB-01 | 🟡 |
 | `docs/hld/02-notes.md` | Notes, blocks, autosave | HUB-02 | 🟡 |
 | Editor, versions, search, whiteboard, backup | | HUB-03 to 07 | ⬜ |
@@ -45,7 +45,7 @@ Before upgrading TypeScript or ESLint, run `npm view eslint-config-next peerDepe
 - Variables are listed in `src/server/parse-env.ts` and `.env.example`. Add one only when the step that needs it is built.
 - The check runs when the server starts, in the Node.js runtime. A bad variable stops the app and shows its name and the problem, never its value.
 - `npm run build` does not run the check, so CI needs no secrets. The Vercel build does: see Deployment. Call `getEnv()` inside a function, never while a file is being imported.
-- Only `src/server/env.ts` reads app variables from `process.env`. It is server only, and lint blocks `process.env` elsewhere in `src`, which also rules out `NEXT_PUBLIC_` variables.
+- Only `src/server/env.ts` reads app variables from `process.env`. It is server only, and lint blocks `process.env` elsewhere in `src`, which also rules out `NEXT_PUBLIC_` variables. Importing `node:process` is blocked too.
 
 ## Database
 
@@ -65,7 +65,7 @@ Before upgrading TypeScript or ESLint, run `npm view eslint-config-next peerDepe
 Click list, rollback and safety rules: `docs/deploy.md`.
 
 - `vercel.json` sets the region and the build command. Only Vercel reads it, so local work and GitHub CI are unaffected.
-- Vercel runs `npm run build:vercel`: `scripts/check-deploy-env.mjs` first, then the normal build. The check calls `parseEnv`, so the rules exist once.
+- Vercel runs `npm run build:vercel`: `scripts/check-deploy-env.mjs` first, then the normal build. The check calls `parseEnv`, then adds two rules for deployments only: not localhost, and `sslmode=verify-full`.
 - Functions run in Singapore, next to the database. Neon has no region in India.
 - The app uses Neon's pooled connection string. Previews use a second Neon project, so they never see real notes.
 - Each running copy of the app holds at most 5 connections and closes one after 5 idle seconds, everywhere.
@@ -90,7 +90,7 @@ Click list, rollback and safety rules: `docs/deploy.md`.
 | Startup | `src/instrumentation.ts` | Checks before the server starts | server helpers |
 
 - Lint enforces this table, for every kind of import, through `eslint-rules/layers.mjs`. Change the table, the rule and `tests/setup/layer-rule.test.mjs` together.
-- A `src` file outside these folders fails lint. Imports use relative paths. Test files are free to import anything.
+- A `src` file outside these folders fails lint, and so does one that is not `.ts` or `.tsx`. Imports use relative paths. Test files are free to import anything.
 - Every `route.ts` uses `apiRoute`, with the pattern of its own folder. `eslint-rules/api-route.mjs` checks this.
 - `eslint-disable` comments have no effect in this project.
 

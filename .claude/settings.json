@@ -5,7 +5,10 @@
       "Bash(npm run check)",
       "Bash(npm run test *)",
       "Bash(git status *)",
-      "Bash(git diff *)",
+      "Bash(git diff)",
+      "Bash(git diff --stat)",
+      "Bash(git diff --staged)",
+      "Bash(git diff origin/main)",
       "Bash(git log *)"
     ],
     "ask": [

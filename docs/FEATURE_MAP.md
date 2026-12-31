@@ -5,6 +5,7 @@ One row per feature a person can use, with the cheapest real proof that it works
 | Feature | How a person reaches it | Proof | Ticket |
 |---|---|---|---|
 | Commits, pushes and risky commands are stopped | Claude Code tries one | `npm run test:setup` | HUB-00 |
+| The wrong Node version is noticed | Run the checks on Node 25 | `npm run check` fails and names the right version; `tests/setup/validate-setup.test.mjs` | HUB-00B |
 | Setup files stay valid | Every PR | `npm run check` | HUB-00 |
 | The home page opens | Go to `/` | `npm run dev`, then open http://localhost:3000 and see the LearnHere heading | HUB-00B |
 | A bad environment variable stops the app with a clear message | Start the app without `DATABASE_URL` | `src/server/parse-env.test.ts`; in a copy without `.env.local`, `npm run dev` exits and names the variable | HUB-00B |

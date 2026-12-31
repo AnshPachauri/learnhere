@@ -23,6 +23,11 @@ function requireNamed(path, expected) {
   if (!description) problems.push(`${path}: description is missing`);
 }
 
+const pinnedNode = read(".nvmrc").trim();
+if (process.versions.node.split(".")[0] !== pinnedNode) {
+  problems.push(`Node ${process.versions.node} is running, but this project needs Node ${pinnedNode}. Run "fnm use" or "nvm use".`);
+}
+
 const agentsMd = read("AGENTS.md");
 if (agentsMd.split("\n").length > 60) problems.push("AGENTS.md: longer than 60 lines. Move a rule into a check or a doc.");
 if (read("CLAUDE.md").trim() !== "@AGENTS.md") problems.push("CLAUDE.md: must only load AGENTS.md");

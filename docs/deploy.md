@@ -18,13 +18,18 @@ Do this after the HUB-00B pull request is merged, so that `main` has the app.
 1. Create a project named `learnhere`: Postgres 18, AWS, Singapore. The region cannot be changed later.
 2. Create a second project named `learnhere-preview` with the same choices.
 3. In each project, open **Connect**, keep **Connection pooling** on, and copy the string. Its host contains `-pooler`.
-4. In each string, change `sslmode=require` to `sslmode=verify-full`. The app then also checks that it is talking to the real server.
+4. In each string, change `sslmode=require` to `sslmode=verify-full`. The app then also checks that it is talking to the real server. The deployment fails without it.
 
 Keep both strings in a password manager.
 
 ### 2. GitHub
 
 1. Repo **Settings → Actions → General**: require approval for all outside contributors.
+2. **Settings → Rules → Rulesets → New branch ruleset**. Name it `main`, set **Enforcement status** to **Active**, and leave the bypass list empty.
+3. **Target branches**: include the default branch.
+4. Turn on **Restrict deletions**, **Block force pushes** and **Require a pull request before merging**. Keep required approvals at 0, because you cannot approve your own pull request.
+5. Turn on **Require status checks to pass** and add `check`, the job in `.github/workflows/ci.yml`.
+6. Save. Do this before connecting Vercel: from then on, whatever reaches `main` goes live.
 
 ### 3. Vercel
 
@@ -47,6 +52,7 @@ Vercel asks before it builds a pull request from a fork. Say no unless you wrote
 
 | Try | What must happen |
 |---|---|
+| Open a pull request whose checks fail or are still running | GitHub does not let you merge it |
 | Open `/api/health` after 10 minutes without visits | 200, although the database was asleep |
 | Set the Production `DATABASE_URL` to `mysql://wrong`, then redeploy | The deployment fails and names the variable; the live URL still answers 200 |
 | Put the right string back, then redeploy | The deployment succeeds and the live URL answers 200 |

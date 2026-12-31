@@ -30,6 +30,8 @@ describe("parseEnv", () => {
       "- DATABASE_URL must start with postgresql:// or postgres://",
     ],
     ["not a URL", "localhost", "- DATABASE_URL must start with postgresql:// or postgres://"],
+    ["without a host", "postgresql:///db", "- DATABASE_URL has no host"],
+    ["only a scheme", "postgresql://", "- DATABASE_URL has no host"],
     ["a broken URL", "postgresql://localhost:bad/db", "- DATABASE_URL is not a valid URL"],
   ])("refuses a value that is %s", (_case, value, problem) => {
     expect(captureError({ DATABASE_URL: value }).message).toBe(

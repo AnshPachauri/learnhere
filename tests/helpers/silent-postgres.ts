@@ -1,6 +1,8 @@
 import { createServer, type AddressInfo, type Socket } from "node:net";
 
-type SilentFrom = "the start" | "after login";
+type SilentFrom = "the start" | "after login" | "after a slow login";
+
+const slowLoginMs = 2000;
 
 const authenticationOk = Buffer.from([0x52, 0, 0, 0, 8, 0, 0, 0, 0]);
 const readyForQuery = Buffer.from([0x5a, 0, 0, 0, 5, 0x49]);
@@ -15,9 +17,9 @@ export async function startSilentPostgres(silentFrom: SilentFrom) {
     socket.on("close", () => openSockets.delete(socket));
     socket.on("error", () => socket.destroy());
     socket.once("data", () => {
-      if (silentFrom === "after login") {
-        socket.write(Buffer.concat([authenticationOk, readyForQuery]));
-      }
+      const logIn = () => socket.write(Buffer.concat([authenticationOk, readyForQuery]));
+      if (silentFrom === "after login") logIn();
+      if (silentFrom === "after a slow login") setTimeout(logIn, slowLoginMs);
       socket.resume();
     });
   });

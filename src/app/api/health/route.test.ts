@@ -98,7 +98,7 @@ describe("GET /api/health", () => {
     expect(logged[0]).toMatch(/^Health check: the database is unreachable( \(\w+\))?$/);
   });
 
-  test.each(["the start", "after login"] as const)(
+  test.each(["the start", "after login", "after a slow login"] as const)(
     "20 calls to a database that is silent from %s share one connection, finish in 3 seconds and leave nothing open",
     async (silentFrom) => {
       const database = await startSilentPostgres(silentFrom);
