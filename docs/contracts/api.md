@@ -19,7 +19,14 @@
 
 ## Health
 
-`GET /api/health` 🌐 → 200 `{ status, db }` · 503 when the database is down
+`GET /api/health` 🌐
+
+| Database | Answer |
+|---|---|
+| Up | 200 `{ "status": "ok", "db": "up" }` |
+| Down | 503 `{ "status": "error", "db": "down" }`, within 3 seconds |
+
+Never cached. Says nothing about why the database is down.
 
 ## Notes 🔒 (HUB-02) 🟡
 

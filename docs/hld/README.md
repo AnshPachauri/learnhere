@@ -52,6 +52,12 @@ Before upgrading TypeScript or ESLint, run `npm view eslint-config-next peerDepe
 - `npm run db:up` starts Postgres from `compose.yaml` on port 5433 and waits until it is healthy. `npm run db:down` stops it and keeps the data. CI must use the same file.
 - The contract is `src/server/prisma/contract.prisma`. After changing it, run `npm run contract:emit` and commit `contract.json` and `contract.d.ts` with it. `npm run check` fails if they are out of date.
 - Prisma commands read `.env.local` through `prisma.config.ts`. A variable already set in the shell wins.
+- One connection pool is kept on `globalThis`, so a hot reload in development does not open new connections.
+- Waiting for a connection takes at most 3 seconds. Queries have no time limit yet: a database that logs in and then goes silent would hang a normal query. ❓ Decide a limit before the first real query in HUB-01.
+- Health checks that arrive together share one connection. The limit of 3 seconds covers connecting and the query, and a connection that fails or times out is closed, not reused.
+- Logs show at most the database error code, never the host, user, password or message.
+- Database tests use a real Postgres and the values in `.env.example`, never `.env.local`.
+- Test files run in parallel and share the database with `npm run dev`. A test may end only connections it opened, found by backend pid, never by name.
 - Inside `src`, only repositories and `src/server/db.ts` may import Prisma. Step 0.4 turns this into a check.
 
 ## Layers

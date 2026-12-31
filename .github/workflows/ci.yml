@@ -22,4 +22,5 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: npm ci
+      - run: npm run db:up
       - run: npm run check

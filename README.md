@@ -4,17 +4,18 @@ Capture, understand, revise and teach, in one app.
 
 ## Status
 
-HUB-00B is in progress: the app has a home page, its checks and a config check at startup. A local database runs, but the app does not use it yet.
+HUB-00B is in progress: the app has a home page, its checks and a config check at startup. `GET /api/health` shows whether the database is up. No login or notes yet.
 
 ## First-time setup
 
 You need Node 26, Docker, Git and Claude Code. `.nvmrc` pins the version: run `fnm use` or `nvm use`.
 
 1. Clone the repo and run `npm ci`.
-2. Run `npm run check`. Every line should say `ok`.
-3. Run `cp .env.example .env.local`, then `npm run dev`, and open http://localhost:3000.
-4. Open Claude Code in this folder and trust the folder when asked.
-5. Run `/build-ticket` with the ticket ID. It shows a plan and waits for you.
+2. Start Docker, then run `npm run db:up`. It ends with `Healthy`.
+3. Run `npm run check`. Every line should say `ok`.
+4. Run `cp .env.example .env.local`, then `npm run dev`, and open http://localhost:3000.
+5. Open Claude Code in this folder and trust the folder when asked.
+6. Run `/build-ticket` with the ticket ID. It shows a plan and waits for you.
 
 ## The loop
 
