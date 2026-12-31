@@ -19,7 +19,9 @@ flowchart TB
     byId -->|"yes"| make["Create a session with a new token"]
     byId -->|"no"| byEmail{"email in users, without a googleId?"}
     byEmail -->|"no"| refused
-    byEmail -->|"yes"| save["Save the googleId"]
+    byEmail -->|"yes"| authority{"Google is the authority for this email?"}
+    authority -->|"no"| refused
+    authority -->|"yes"| save["Save the googleId"]
     save --> make
     make --> home[\"Back to the page they wanted"\]
 ```
@@ -46,6 +48,24 @@ flowchart TB
 - Hiding a button is only for a cleaner screen. The server decides.
 - After login, only paths inside our own site are allowed as the return page.
 
+## The first login ✅
+
+After the first login we trust the `googleId`. The first login itself trusts the email, so it needs more than `email_verified`. Someone can make a Google account with an address from another provider. Google checked that address once, but [says it may have changed hands since](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token).
+
+A new `googleId` is saved only when Google is the authority for the email:
+
+| Email in the ID token | `email_verified` | `hd` | First login |
+|---|---|---|---|
+| ends in `@gmail.com` | true | any | allowed |
+| any other address | true | present: a Google Workspace account | allowed |
+| any other address | true | missing | refused |
+| any | false or missing | any | refused |
+
+- `hd` is read only from the checked ID token. The `hd` parameter in the login address only changes Google's account list, and a visitor can edit it.
+- The ending is compared after making the email lowercase, with the `@`, so `someone@notgmail.com` does not match.
+- So everyone we add to `users` needs a Gmail or Google Workspace address. The add-admin command says so when the address is not `@gmail.com`; it cannot check for Workspace.
+- Later logins match the `googleId`, so this table is not asked again. `email_verified` still is.
+
 ## Sessions
 
 - Every login makes a new random token of 32 bytes. The browser gets the token; the database gets only its SHA-256 hash.
@@ -54,7 +74,7 @@ flowchart TB
 - A login in a browser that already has a session deletes the old session.
 - The role is read from `users` on every request. It is never stored in the session or the cookie.
 
-## Cookies 🟡
+## Cookies ✅
 
 | Cookie | Holds | Lasts | Settings |
 |---|---|---|---|

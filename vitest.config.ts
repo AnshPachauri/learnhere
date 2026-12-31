@@ -1,7 +1,6 @@
-import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { parseEnv } from "node:util";
 import { defineConfig } from "vitest/config";
+import { testDatabaseUrl } from "./tests/helpers/test-database.ts";
 
 export default defineConfig({
   resolve: {
@@ -12,8 +11,8 @@ export default defineConfig({
     },
   },
   test: {
-    include: ["src/**/*.test.{ts,tsx}"],
-    env: parseEnv(readFileSync(".env.example", "utf8")),
+    include: ["src/**/*.test.{ts,tsx}", "tests/helpers/**/*.test.ts"],
+    env: { DATABASE_URL: testDatabaseUrl },
     globalSetup: ["tests/helpers/require-database.ts"],
   },
 });

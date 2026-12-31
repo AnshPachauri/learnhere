@@ -81,7 +81,7 @@ Before it connects, each command:
 - refuses the other environment's string, by the database name below
 - shows the host and database name, never the user or password, and goes on only when the environment name is typed
 
-### Telling the two databases apart 🟡
+### Telling the two databases apart ✅
 
 The database name says which one it is: `learnhere_production` in one Neon project, `learnhere_preview` in the other. The commands compare the name in the string with the environment that was asked for. The Vercel build does the same, so a string saved under the wrong environment fails the deployment.
 

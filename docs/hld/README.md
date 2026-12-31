@@ -7,7 +7,7 @@ The source of truth for flows. Names follow `docs/schema.md` and `docs/contracts
 | File | Component | Ticket | Status |
 |---|---|---|---|
 | `docs/hld/00-request-path.md` | What every request goes through | HUB-00B | ✅ errors and logs · 🟡 origin, login, input |
-| `docs/hld/01-auth.md` | Login and roles | HUB-01 | ✅ rules · 🟡 cookies |
+| `docs/hld/01-auth.md` | Login and roles | HUB-01 | ✅ |
 | `docs/hld/02-notes.md` | Notes, blocks, autosave | HUB-02 | 🟡 |
 | Editor, versions, search, whiteboard, backup | | HUB-03 to 07 | ⬜ |
 | `docs/hld/10-ai.md` | `runAI()`, the note pipeline, tasks and tools | HUB-10 | 🟡 |
@@ -56,13 +56,15 @@ Before upgrading TypeScript or ESLint, run `npm view eslint-config-next peerDepe
 - The contract is `src/server/prisma/contract.prisma`. After changing it, run `npm run contract:emit` and commit `contract.json` and `contract.d.ts` with it. `npm run check` fails if they are out of date.
 - Prisma commands read `.env.local` through `prisma.config.ts`. A variable already set in the shell wins.
 - One connection pool is kept on `globalThis`, so a hot reload in development does not open new connections.
-- Waiting for a connection takes at most 3 seconds. A query may take at most 5 seconds ✅ (built in step 1.1a). The limit is set in the app, because Neon's pooler does not support `SET`.
-- A connection whose query timed out must be closed, not reused. Prisma's driver gives it back to the pool like a healthy one, so our pool has to close it. The proof runs through Prisma, not only through `pg`.
+- Waiting for a connection takes at most 3 seconds. A connection may be used for at most 5 seconds ✅, counted from the moment it is asked for. That includes waiting for a free one, and every query of a transaction together.
+- At the limit our pool closes the connection. Prisma's driver would give it back to the pool like a healthy one, so the pool cannot leave this to Prisma.
+- The limit stops our waiting. Postgres may still finish the query, so a save that timed out may have worked, and repeating a save must be safe.
+- ❓ Known gap: Prisma first tests a connection that was idle for over 1 second. If the database went silent in that time, Prisma takes a second connection with its own limit, and the call fails after about 8 seconds instead of 5.
 - Migrations do not use the app's pool, and the 5 seconds do not apply to them.
 - Health checks that arrive together share one connection. The limit of 3 seconds covers connecting and the query, and a connection that fails or times out is closed, not reused.
 - Logs show at most the database error code, never the host, user, password or message.
-- Database tests use a real Postgres, never `.env.local`. From step 1.1a they have their own database, `learnhere_test`, in the same container ✅.
-- Test files run in parallel and share the database with `npm run dev`. A test may end only connections it opened, found by backend pid, never by name.
+- Database tests use a real Postgres, never `.env.local`. They have their own database, `learnhere_test`, in the same container. The test run creates it, and refuses any other address before it connects ✅.
+- Test files run in parallel and share `learnhere_test`. A test may end only connections it opened, found by backend pid, never by name.
 - Inside `src`, only repositories and `src/server/db.ts` may import Prisma. Lint checks this.
 
 ### Migrations ✅ (built in steps 1.1b and 1.1c)
