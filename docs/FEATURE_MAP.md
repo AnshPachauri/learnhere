@@ -5,4 +5,13 @@ One row per feature a person can use, with the cheapest real proof that it works
 | Feature | How a person reaches it | Proof | Ticket |
 |---|---|---|---|
 | Commits, pushes and risky commands are stopped | Claude Code tries one | `npm run test:setup` | HUB-00 |
+| The wrong Node version is noticed | Run the checks on Node 25 | `npm run check` fails and names the right version; `tests/setup/validate-setup.test.mjs` | HUB-00B |
 | Setup files stay valid | Every PR | `npm run check` | HUB-00 |
+| The home page opens | Go to `/` | `npm run dev`, then open http://localhost:3000 and see the LearnHere heading | HUB-00B |
+| A bad environment variable stops the app with a clear message | Start the app without `DATABASE_URL` | `src/server/parse-env.test.ts`; in a copy without `.env.local`, `npm run dev` exits and names the variable | HUB-00B |
+| The local database keeps its data | `npm run db:up`, `npm run db:down` | Write a row, run `db:down` then `db:up`, read it back | HUB-00B |
+| Database types match the contract | Change `src/server/prisma/contract.prisma` | `npm run check:contract` fails until `npm run contract:emit` is run | HUB-00B |
+| The health check shows whether the database is up | `GET /api/health` | 200; run `npm run db:down`, get 503; run `npm run db:up`, get 200 again without restarting the app | HUB-00B |
+| API errors have one shape and never show why they happened | Open `/api/nope` | 404 `ROUTE_NOT_FOUND`, with the same ID in the body and the `X-Request-Id` header; `src/server/http/*.test.ts` | HUB-00B |
+| Code cannot skip a layer or the API wrapper | Import Prisma in a page, or write a route without `apiRoute` | `npm run check` fails and says what to use instead; `npm run test:setup` | HUB-00B |
+| A deployment without a valid `DATABASE_URL` fails before it is built | Deploy on Vercel | `tests/setup/deploy.test.mjs`; without the variable, `npm run build:vercel` stops and names it. On Vercel itself: step 0.5b | HUB-00B |

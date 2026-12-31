@@ -1,5 +1,11 @@
 [
   { "name": "setup files", "script": "validate:setup" },
   { "name": "secrets", "script": "scan:secrets" },
-  { "name": "setup tests", "script": "test:setup" }
+  { "name": "setup tests", "script": "test:setup" },
+  { "name": "database contract", "script": "check:contract" },
+  { "name": "format", "script": "format:check" },
+  { "name": "lint", "script": "lint" },
+  { "name": "types", "script": "types" },
+  { "name": "tests", "script": "test" },
+  { "name": "build", "script": "build" }
 ]

@@ -4,12 +4,50 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": "26.x"
   },
   "scripts": {
     "check": "node scripts/check.mjs",
     "validate:setup": "node scripts/validate-setup.mjs",
     "scan:secrets": "node scripts/scan-secrets.mjs",
-    "test:setup": "node --test tests/setup/guard-command.test.mjs"
+    "test:setup": "node --test \"tests/setup/*.test.mjs\"",
+    "dev": "next dev",
+    "build": "next build",
+    "build:vercel": "node scripts/check-deploy-env.mjs && npm run build",
+    "start": "next start",
+    "format": "prettier --write src eslint-rules next.config.ts prisma.config.ts eslint.config.mjs vitest.config.ts tsconfig.json .prettierrc.json",
+    "format:check": "prettier --check src eslint-rules next.config.ts prisma.config.ts eslint.config.mjs vitest.config.ts tsconfig.json .prettierrc.json",
+    "lint": "eslint . --max-warnings 0",
+    "types": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "contract:emit": "DO_NOT_TRACK=1 prisma contract emit",
+    "check:contract": "node scripts/check-contract.mjs"
+  },
+  "dependencies": {
+    "@prisma/orm-family-sql": "8.0.1",
+    "@prisma/orm-framework": "8.0.1",
+    "@prisma/orm-postgres": "8.0.1",
+    "@prisma/orm-target-postgres": "8.0.1",
+    "@prisma/orm-toolchain": "8.0.1",
+    "@vercel/functions": "^4.0.10",
+    "next": "^16.5.3",
+    "pg": "8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "prettier": "^3.10.3",
+    "prisma": "8.0.1",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
   }
 }

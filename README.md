@@ -4,17 +4,18 @@ Capture, understand, revise and teach, in one app.
 
 ## Status
 
-Agent setup and design docs only. The app starts with ticket HUB-00B.
+HUB-00B is in progress: the app has a home page, its checks and a config check at startup. `GET /api/health` shows whether the database is up. It is ready to deploy but not online yet. No login or notes yet.
 
 ## First-time setup
 
-You need Node 22 or newer, Git and Claude Code.
+You need Node 26, Docker, Git and Claude Code. `.nvmrc` pins the version: run `fnm use` or `nvm use`.
 
-1. Put these files in the root of the empty `learnhere` repo.
-2. Run `npm run check`. Every line should say `ok`.
-3. Commit and push to `main`.
-4. Open Claude Code in this folder and trust the folder when asked.
-5. Run `/build-ticket HUB-00B`. It shows a plan and waits for you.
+1. Clone the repo and run `npm ci`.
+2. Start Docker, then run `npm run db:up`. It ends with `Healthy`.
+3. Run `npm run check`. Every line should say `ok`.
+4. Run `cp .env.example .env.local`, then `npm run dev`, and open http://localhost:3000.
+5. Open Claude Code in this folder and trust the folder when asked.
+6. Run `/build-ticket` with the ticket ID. It shows a plan and waits for you.
 
 ## The loop
 
@@ -32,9 +33,11 @@ When a ticket's last step is approved, push the branch and open the PR yourself.
 | `docs/hld/` | Flows. The source of truth |
 | `docs/schema.md`, `docs/contracts/` | Data and API |
 | `docs/TICKETS.md` | Everything planned, in order |
+| [`docs/deploy.md`](docs/deploy.md) | Putting the app online, and rolling back |
 | `.claude/skills/` | Commands you type, such as `/build-ticket` |
 | `.claude/agents/` | Helpers with a fresh view: tests, code review, security review |
 | `.claude/hooks/` | Stops commits, pushes and destructive commands |
+| `src/app/` | Pages and routes |
 | `scripts/` | The checks that `npm run check` and CI run |
 
-The command hook prevents accidents. It is not a security sandbox.
+The command hook prevents common accidents. It compares the text of shell commands with known patterns, so it cannot catch every trick: a script, a variable or an unusual spelling gets past it. It does not see other tools, such as a connected Vercel or GitHub integration. It is not a security sandbox. Read what you approve, and keep production secrets off this machine.

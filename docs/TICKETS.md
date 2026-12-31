@@ -16,7 +16,7 @@ One review round by default. Two for tickets marked HIGH RISK.
 ## Phase 0: Claude Code setup
 
 - **HUB-00: Agent setup**
-  - Status: files ready, waiting to be pushed
+  - Status: merged
   - Depends on: none
   - AC: `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`, HLDs, schema, contract and build plan exist; skills, review agents, permissions and the command hook are in place; one command runs all setup checks on macOS and Linux; CI runs the same command.
   - Tests: commit, push, PR creation and merge, database reset, throwing away uncommitted work and reading `.env` from the shell are blocked; normal commands are allowed.

@@ -5,7 +5,8 @@
 ## Conventions 🟡
 
 - JSON only. Unknown fields are refused, at any depth. A client can never send `role` or `ownerId`.
-- Errors: `{ "error": { "code": "NOTE_NOT_FOUND", "message": "...", "details": {} } }`
+- Errors ✅: `{ "error": { "code": "NOTE_NOT_FOUND", "message": "...", "details": {}, "requestId": "..." } }`
+- Every answer built by our API routes has an `X-Request-Id` header. The server makes the ID and ignores one sent by the browser. Redirects made by Next.js do not have it.
 - Lists: `?cursor=&limit=` (1 to 50, default 20) → `{ items, nextCursor }`
 - Every request that changes something must come from our own site (origin check).
 
@@ -14,12 +15,20 @@
 | 400 | `VALIDATION_ERROR`, listing every bad field at once |
 | 401 | `LOGIN_REQUIRED` |
 | 403 | `ADMIN_ONLY`, `BAD_ORIGIN` |
-| 404 | `ROUTE_NOT_FOUND` |
+| 404 | `ROUTE_NOT_FOUND`, for any method |
+| 405 | `METHOD_NOT_ALLOWED`, with the allowed methods in the `Allow` header |
 | 500 | `INTERNAL_ERROR`, always a generic message |
 
 ## Health
 
-`GET /api/health` 🌐 → 200 `{ status, db }` · 503 when the database is down
+`GET /api/health` 🌐
+
+| Database | Answer |
+|---|---|
+| Up | 200 `{ "status": "ok", "db": "up" }` |
+| Down | 503 `{ "status": "error", "db": "down" }`, within 3 seconds |
+
+Never cached. Says nothing about why the database is down.
 
 ## Notes 🔒 (HUB-02) 🟡
 
