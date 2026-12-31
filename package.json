@@ -15,15 +15,20 @@
     "build": "next build",
     "build:vercel": "node scripts/check-deploy-env.mjs && npm run build",
     "start": "next start",
-    "format": "prettier --write src eslint-rules next.config.ts prisma.config.ts eslint.config.mjs vitest.config.ts tsconfig.json .prettierrc.json",
-    "format:check": "prettier --check src eslint-rules next.config.ts prisma.config.ts eslint.config.mjs vitest.config.ts tsconfig.json .prettierrc.json",
+    "format": "prettier --write src eslint-rules \"scripts/*.ts\" tests/database tests/helpers next.config.ts prisma.config.ts eslint.config.mjs vitest.config.ts tsconfig.json .prettierrc.json",
+    "format:check": "prettier --check src eslint-rules \"scripts/*.ts\" tests/database tests/helpers next.config.ts prisma.config.ts eslint.config.mjs vitest.config.ts tsconfig.json .prettierrc.json",
     "lint": "eslint . --max-warnings 0",
     "types": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
+    "db:migrate": "node scripts/db-migrate.ts",
+    "db:add-admin": "node scripts/db-add-admin.ts",
+    "db:migrate:neon": "node scripts/db-migrate-neon.ts",
+    "db:add-admin:neon": "node scripts/db-add-admin-neon.ts",
     "contract:emit": "DO_NOT_TRACK=1 prisma contract emit",
-    "check:contract": "node scripts/check-contract.mjs"
+    "check:contract": "node scripts/check-contract.mjs",
+    "check:migrations": "node scripts/check-migrations.ts"
   },
   "dependencies": {
     "@prisma/orm-family-sql": "8.0.1",

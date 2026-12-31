@@ -4,3 +4,23 @@ capabilities {
   +postgres18
   +postgresDriver
 }
+
+enum Role {
+  @@type("pg/text@1")
+  ADMIN = "ADMIN"
+  USER  = "USER"
+}
+
+model User {
+  id        Uuid     @id @default(sql`gen_random_uuid()`)
+  email     String   @unique
+  googleId  String?  @unique
+  name      String
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+
+  @@check(expression: sql`email = lower(email) AND email !~ '[[:space:]]' AND email <> ''`, name: "users_email_normalized")
+  @@check(expression: sql`"googleId" <> ''`, name: "users_google_id_not_empty")
+  @@check(expression: sql`name ~ '[^[:space:]]'`, name: "users_name_not_empty")
+  @@map("users")
+}

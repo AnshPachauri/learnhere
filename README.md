@@ -6,7 +6,7 @@ Capture, understand, revise and teach, in one app.
 
 Live at https://learnhere-akp.vercel.app.
 
-HUB-00B is in its last step, 0.5b: proving previews and rollback on Vercel. The app has a home page, its checks and a config check at startup. `GET /api/health` shows whether the database is up. No login or notes yet.
+HUB-01, login and roles, is in progress. One deployment proof from HUB-00B, the rollback, is left and must pass before real notes are stored. The app has a home page, its checks and a config check at startup. `GET /api/health` shows whether the database is up. No login or notes yet.
 
 ## First-time setup
 
@@ -15,7 +15,7 @@ You need Node 26, Docker, Git and Claude Code. `.nvmrc` pins the version: run `f
 1. Clone the repo and run `npm ci`.
 2. Start Docker, then run `npm run db:up`. It ends with `Healthy`.
 3. Run `npm run check`. Every line should say `ok`.
-4. Run `cp .env.example .env.local`, then `npm run dev`, and open http://localhost:3000.
+4. Run `cp .env.example .env.local`, then `npm run db:migrate` to create the tables. Start the app with `npm run dev` and open http://localhost:3000.
 5. Open Claude Code in this folder and trust the folder when asked.
 6. Run `/build-ticket` with the ticket ID. It shows a plan and waits for you.
 
@@ -33,6 +33,7 @@ When a ticket's last step is approved, push the branch and open the PR yourself.
 | `CLAUDE.local.md` | Ansh's personal rules and always-loaded docs. Not in Git |
 | `docs/build-plan.md` | Small steps, each with a "done when" |
 | `docs/hld/` | Flows. The source of truth |
+| `docs/design.md` | Colours, font and rules for every screen |
 | `docs/schema.md`, `docs/contracts/` | Data and API |
 | `docs/TICKETS.md` | Everything planned, in order |
 | [`docs/deploy.md`](docs/deploy.md) | Putting the app online, and rolling back |

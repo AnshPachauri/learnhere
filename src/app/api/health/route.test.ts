@@ -84,7 +84,7 @@ describe("GET /api/health", () => {
     ["the port is closed", "postgresql://someone:marker-secret@localhost:1/hidden-db"],
     [
       "the password is wrong",
-      "postgresql://learnhere:marker-secret@localhost:5433/learnhere?application_name=hidden-db",
+      "postgresql://learnhere:marker-secret@localhost:5433/learnhere_test?application_name=hidden-db",
     ],
   ])("hides every detail when %s", async (_case, url) => {
     const { callHealth } = await loadApp(url);
