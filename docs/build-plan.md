@@ -24,7 +24,7 @@ Status: ⬜ not started · 🔨 in progress · ✅ approved by Ansh
 | 0.4a | Error shape, error codes, one wrapper for every API route, safe logging, unknown API paths | An unknown API route returns `ROUTE_NOT_FOUND`; an unexpected error returns a generic 500 whose request ID is in the log, and its message is in neither | ✅ |
 | 0.4b | Layer rule and wrapper rule, with their tests | Importing Prisma from a page fails the checks; so does an API route without the wrapper, or with a route pattern that does not match its folder | ✅ |
 | 0.5a | Deployment code: Vercel region and build command, a variable check before the Vercel build, pool settings for Vercel, `docs/deploy.md` | `npm run build:vercel` fails on a missing or invalid variable without printing it; GitHub CI still passes without secrets; nothing changes in local work | ✅ |
-| 0.5b | Vercel and Neon (Ansh connects the accounts, after the PR is merged) | The health check passes on the live URL, also after the database has slept; a missing or invalid variable fails the deployment while the live site keeps working; a rollback and the way back were tried; `main` accepts changes only through a PR with a green `check` | 🔨 |
+| 0.5b | Vercel and Neon (Ansh connects the accounts, after the PR is merged) | Proven: the health check passes on the live URL; a preview uses its own database; a missing variable and a wrong `sslmode` fail the build; `main` accepts changes only through a PR with a green `check`. Three proofs are left, in step 2.0 | 🔨 |
 
 ## HUB-01: Login and roles
 
@@ -32,8 +32,12 @@ Design: `docs/hld/01-auth.md`
 
 | Step | What | Done when | Status |
 |---|---|---|---|
-| 1.1 | A separate test database, set up before any test writes; a query time limit, decided after Neon is connected; `users` table and a command that adds the admin | Tests never write to the database `npm run dev` uses; a query on a silent database ends at the limit; running the command twice leaves one admin; decided how local migrations run and where Neon's direct string lives, and the command guard allows only that | ⬜ |
-| 1.2 | Login and logout | A known email gets in; an unknown one is refused and no account is created; a request that changes data from another site gets `BAD_ORIGIN`, checked in `apiRoute`; decided how a login library's own route handler fits the wrapper and layer rules; if login needs `src/proxy.ts`, the layer table, rule and test change together | ⬜ |
+| 1.1a | A separate test database; a 5 second query limit; CI actions that run on Node 24 | Tests never write to the database `npm run dev` uses, and refuse to run against any other; a Prisma query on a silent database fails within 5 seconds, its connection is closed and the next query works; the CI run shows no annotation | ⬜ |
+| 1.1b | `users` table, the first migration, `npm run db:migrate` and `npm run db:add-admin` for the local database | Both commands refuse a database that is not on this machine; running either twice changes nothing the second time; the command guard allows Claude only these two; `npm run check` fails when the contract changed without a migration | ⬜ |
+| 1.1c | The same two commands for Neon, run only by Ansh; the deployment check also checks the database name | Each command shows the host and database name, never the password, and waits for the typed environment name; it refuses a pooled host, a missing `sslmode=verify-full` and the other environment's string; the command guard stops Claude from running them | ⬜ |
+| 1.2a | Design of the login page and the signed-in layout: a mockup and a styling choice. No app code | Ansh approves the mockup and the styling; no styled screen is built before that | ⬜ |
+| 1.2b | `sessions` table, Google login and logout on the server, origin check | Every arrow in `docs/hld/01-auth.md` has a test; a known email gets in; an unknown or unverified one, or a second Google account with the same email, is refused and creates nothing; every login has a new token; after logout the old cookie no longer finds a session; another site's request gets `BAD_ORIGIN`, checked in `apiRoute`; the cookies work in a real browser; if login needs `src/proxy.ts`, the layer table, rule and test change together | ⬜ |
+| 1.2c | The login page and a logout button, as approved in 1.2a | A person can log in, sees a clear message for each `error`, and can log out | ⬜ |
 | 1.3 | `requireUser` and `requireAdmin` on the server | Signed out → 401; signed-in user on an admin route → 403; sending `role: ADMIN` changes nothing | ⬜ |
 | 1.4 | Signed-in layout with an empty dashboard | Signed-out visitors go to login and come back to the page they wanted; errors thrown by pages are logged without private data; other sites cannot show our pages in a frame | ⬜ |
 
@@ -43,6 +47,7 @@ Design: `docs/hld/02-notes.md`
 
 | Step | What | Done when | Status |
 |---|---|---|---|
+| 2.0 | The last three proofs of 0.5b, before any real note is stored. Table: `docs/deploy.md` | A wrong database string fails the deployment while the live site keeps answering; the health check passes after the database has slept; a rollback and the way back were tried. Then 0.5b is ✅ | ⬜ |
 | 2.1 | Tables, block types and limits | Each block type accepts good content and refuses bad content | ⬜ |
 | 2.2 | Create and list notes | Only my notes are listed; paging never repeats or skips one; a request body that is not valid JSON gets 400 `VALIDATION_ERROR`, not a 500 | ⬜ |
 | 2.3 | Open one note | Another user's note → 404; `apiRoute` passes route parameters, such as the note ID, to the handler | ⬜ |

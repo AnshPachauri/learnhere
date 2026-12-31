@@ -8,7 +8,7 @@
 - Errors ✅: `{ "error": { "code": "NOTE_NOT_FOUND", "message": "...", "details": {}, "requestId": "..." } }`
 - Every answer built by our API routes has an `X-Request-Id` header. The server makes the ID and ignores one sent by the browser. Redirects made by Next.js do not have it.
 - Lists: `?cursor=&limit=` (1 to 50, default 20) → `{ items, nextCursor }`
-- Every request that changes something must come from our own site (origin check).
+- Origin check ✅: `POST`, `PUT`, `PATCH` and `DELETE` need an `Origin` header with our own site. A missing or different one gets 403 `BAD_ORIGIN`.
 
 | Any route | Code |
 |---|---|
@@ -29,6 +29,22 @@
 | Down | 503 `{ "status": "error", "db": "down" }`, within 3 seconds |
 
 Never cached. Says nothing about why the database is down.
+
+## Login (HUB-01) 🟡
+
+Flow and cookies: `docs/hld/01-auth.md`. The browser opens the first two as pages, so they answer with redirects, not JSON errors.
+
+| Endpoint | Success | Problem |
+|---|---|---|
+| `GET /api/auth/login?returnTo=` 🌐 | 302 to Google. A `returnTo` outside our site is replaced by `/` | 303 to `/login?error=failed` |
+| `GET /api/auth/callback` 🌐 | 303 to the return page, with the session cookie | 303 to `/login?error=` and one of the values below |
+| `POST /api/auth/logout` 🌐 | 204, also when signed out | 403 `BAD_ORIGIN` |
+
+| `error` | Meaning |
+|---|---|
+| `expired` | The login took too long, was opened twice, or did not start here |
+| `failed` | Google could not be reached, or its answer was not valid |
+| `refused` | This account may not come in. The page does not say why |
 
 ## Notes 🔒 (HUB-02) 🟡
 

@@ -6,19 +6,31 @@ Postgres through Prisma. This file is agreed first; the Prisma schema follows it
 
 ## Conventions 🟡
 
-- IDs are random and safe to show in a URL. Dates are UTC.
+- IDs are random UUIDs, safe to show in a URL ✅. Dates are UTC.
 - Every private table can be traced to one owner, and its queries filter on that owner.
 - Deleting a note sets `deletedAt`. Nothing a person wrote is removed at once.
 
-## `users` 🟡
+## `users` ✅
 
 | Field | Notes |
 |---|---|
 | `id` | |
 | `email` | unique, stored lowercase |
+| `googleId` | unique, empty until the first login; Google's ID for the account, never replaced by a login |
 | `name` | |
-| `role` | `ADMIN` or `USER`, default `USER` ✅ |
+| `role` | `ADMIN` or `USER`, default `USER` |
 | `createdAt` | |
+
+## `sessions` ✅
+
+One per login. Rules: `docs/hld/01-auth.md`.
+
+| Field | Notes |
+|---|---|
+| `tokenHash` | primary key; SHA-256 of the token. The token itself is never stored |
+| `userId` | index; deleting the user deletes their sessions |
+| `createdAt` | |
+| `expiresAt` | 30 days after `createdAt` |
 
 ## `notes` 🟡
 

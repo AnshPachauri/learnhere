@@ -6,7 +6,7 @@ Capture, understand, revise and teach, in one app.
 
 Live at https://learnhere-akp.vercel.app.
 
-HUB-00B is in its last step, 0.5b: proving previews and rollback on Vercel. The app has a home page, its checks and a config check at startup. `GET /api/health` shows whether the database is up. No login or notes yet.
+HUB-01, login and roles, is in progress. Three deployment proofs from HUB-00B are left and must pass before real notes are stored. The app has a home page, its checks and a config check at startup. `GET /api/health` shows whether the database is up. No login or notes yet.
 
 ## First-time setup
 

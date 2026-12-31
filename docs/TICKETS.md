@@ -30,11 +30,12 @@ One review round by default. Two for tickets marked HIGH RISK.
 
 - **HUB-01: Login and roles** (HIGH RISK)
   - Depends on: HUB-00B
-  - AC: one login page; `role` is `ADMIN` or `USER`, default `USER`; the role is read on the server only; admin is set directly in the database; public signup is off.
+  - AC: one login page, with Google; its mockup is approved before it is built; `role` is `ADMIN` or `USER`, default `USER`; the role is read on the server only; the admin is added by a command, never by an API; public signup is off; migrations reach Neon only through a command Ansh runs.
   - Tests: a request that sends `role: ADMIN` changes nothing; a signed-out request to a private route gets 401.
 
 - **HUB-02: Notes as blocks** (HIGH RISK)
   - Depends on: HUB-01
+  - First: the three deployment proofs left from step 0.5b, before any real note is stored.
   - AC: create, read, edit, reorder and delete notes made of blocks (heading, text, code, LaTeX, Mermaid, image); autosave; every query checks the owner.
   - Tests: user A opening user B's note gets 404; two tabs saving the same note never lose work silently.
 

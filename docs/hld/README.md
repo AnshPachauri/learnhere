@@ -7,7 +7,7 @@ The source of truth for flows. Names follow `docs/schema.md` and `docs/contracts
 | File | Component | Ticket | Status |
 |---|---|---|---|
 | `docs/hld/00-request-path.md` | What every request goes through | HUB-00B | ✅ errors and logs · 🟡 origin, login, input |
-| `docs/hld/01-auth.md` | Login and roles | HUB-01 | 🟡 |
+| `docs/hld/01-auth.md` | Login and roles | HUB-01 | ✅ rules · 🟡 cookies |
 | `docs/hld/02-notes.md` | Notes, blocks, autosave | HUB-02 | 🟡 |
 | Editor, versions, search, whiteboard, backup | | HUB-03 to 07 | ⬜ |
 | `docs/hld/10-ai.md` | `runAI()`, the note pipeline, tasks and tools | HUB-10 | 🟡 |
@@ -25,13 +25,16 @@ The source of truth for flows. Names follow `docs/schema.md` and `docs/contracts
 | Screen tests | Playwright | 🟡 |
 | Hosting | Vercel | ✅ |
 | Whiteboard | Excalidraw | 🟡 |
-| Login, file storage, note editor | | ❓ |
+| Login | Google, through `openid-client`; our own `sessions` table | ✅ |
+| Styling | | ❓ step 1.2a |
+| File storage, note editor | | ❓ |
 
 ### Why these choices
 
 - **Postgres, not MongoDB:** notes, versions, blocks, sources and recall questions are closely related, and the database can enforce those links.
 - **Postgres 18:** Neon's default for new projects, and the same major version runs locally.
 - **Prisma 8, although it is new:** it became stable on 22 December 2026. Starting on 7 would mean a large migration later, because 8 replaces the generated client with a contract. The cost is more packages and fewer guides. **Review this choice at the end of HUB-01.**
+- **`openid-client`, not Better Auth or Auth.js:** it checks Google's signed answer, which we should not write ourselves, and leaves sessions in our own layers. Better Auth supports Prisma only up to 7, so it would query the database outside our repositories. Auth.js 5 is still beta. The cost: the session code is ours to write, test and review.
 - **Prisma packages share one exact version:** they only work together on the same release, so upgrade them all at once.
 - **Node 26, one version everywhere:** pinned in `.nvmrc`, which CI reads, and in `engines`. Prisma 8 and Vitest 5 do not support Node 25.
 - **TypeScript stays on 6.0.x:** `eslint-config-next` 16.5 and `typescript-eslint` 8 need a version below 6.1.
@@ -53,12 +56,21 @@ Before upgrading TypeScript or ESLint, run `npm view eslint-config-next peerDepe
 - The contract is `src/server/prisma/contract.prisma`. After changing it, run `npm run contract:emit` and commit `contract.json` and `contract.d.ts` with it. `npm run check` fails if they are out of date.
 - Prisma commands read `.env.local` through `prisma.config.ts`. A variable already set in the shell wins.
 - One connection pool is kept on `globalThis`, so a hot reload in development does not open new connections.
-- Waiting for a connection takes at most 3 seconds. Queries have no time limit yet: a database that logs in and then goes silent would hang a normal query. ❓ Decide a limit before the first real query in HUB-01.
+- Waiting for a connection takes at most 3 seconds. A query may take at most 5 seconds ✅ (built in step 1.1a). The limit is set in the app, because Neon's pooler does not support `SET`.
+- A connection whose query timed out must be closed, not reused. Prisma's driver gives it back to the pool like a healthy one, so our pool has to close it. The proof runs through Prisma, not only through `pg`.
+- Migrations do not use the app's pool, and the 5 seconds do not apply to them.
 - Health checks that arrive together share one connection. The limit of 3 seconds covers connecting and the query, and a connection that fails or times out is closed, not reused.
 - Logs show at most the database error code, never the host, user, password or message.
-- Database tests use a real Postgres and the values in `.env.example`, never `.env.local`.
+- Database tests use a real Postgres, never `.env.local`. From step 1.1a they have their own database, `learnhere_test`, in the same container ✅.
 - Test files run in parallel and share the database with `npm run dev`. A test may end only connections it opened, found by backend pid, never by name.
 - Inside `src`, only repositories and `src/server/db.ts` may import Prisma. Lint checks this.
+
+### Migrations ✅ (built in steps 1.1b and 1.1c)
+
+- Every schema change is a migration in `migrations/`, committed with the contract. One run is one transaction: all of it is applied, or nothing.
+- Local: `npm run db:migrate` works only on a database on this machine. Claude may run it.
+- Neon: only Ansh runs it. When and how: `docs/deploy.md`.
+- Every migration must also work with the version of the app that is live, because it runs before the merge.
 
 ## Deployment
 

@@ -51,14 +51,41 @@ Vercel asks before it builds a pull request from a fork. Say no unless you wrote
 
 ## Proof for step 0.5b
 
+The rows marked "Later" belong to step 2.0, before real notes are stored.
+
 | Try | What must happen |
 |---|---|
 | Open a pull request whose checks fail or are still running | GitHub does not let you merge it |
-| Open `/api/health` after 10 minutes without visits | 200, although the database was asleep |
-| Set the Production `DATABASE_URL` to `mysql://wrong`, then redeploy | The deployment fails and names the variable; the live URL still answers 200 |
-| Put the right string back, then redeploy | The deployment succeeds and the live URL answers 200 |
+| Later: open `/api/health` after 10 minutes without visits | 200, although the database was asleep |
+| Later: set the Production `DATABASE_URL` to `mysql://wrong`, then redeploy | The deployment fails and names the variable; the live URL still answers 200 |
+| Later: put the right string back, then redeploy | The deployment succeeds and the live URL answers 200 |
 | Open a pull request and visit its preview URL | `/api/health` answers 200 from the preview database |
-| Roll back, then return, with the steps below | The live URL answers 200 each time |
+| Later: roll back, then return, with the steps below | The live URL answers 200 each time |
+
+## Changing the live database ✅ (built in step 1.1c)
+
+Only Ansh runs these commands. They ask for Neon's **direct** string with hidden input. It stays in the password manager: never in a file, a command or the shell history.
+
+When: after the last review and a green CI run, just before the merge.
+
+1. `npm run db:migrate:neon -- preview`
+2. `npm run db:migrate:neon -- production`
+3. Merge.
+
+`npm run db:add-admin:neon -- production` adds the admin, with the same checks.
+
+Before it connects, each command:
+
+- refuses anything but `preview` or `production`
+- refuses a pooled host (`-pooler`) and any string without `sslmode=verify-full`
+- refuses the other environment's string, by the database name below
+- shows the host and database name, never the user or password, and goes on only when the environment name is typed
+
+### Telling the two databases apart 🟡
+
+The database name says which one it is: `learnhere_production` in one Neon project, `learnhere_preview` in the other. The commands compare the name in the string with the environment that was asked for. The Vercel build does the same, so a string saved under the wrong environment fails the deployment.
+
+Editing the name in the string by hand does not get around it: neither project has a database with the other name, so the connection fails.
 
 ## Rolling back
 
@@ -77,4 +104,3 @@ A rollback changes the code only:
 - The free database sleeps after 5 minutes without queries. The first request after that is slower.
 - Do not point an uptime monitor at `/api/health`: it would keep the database awake and use up the free hours.
 - Vercel's free plan keeps logs for 1 hour. Copy the request ID and its log line soon after an error.
-- Migrations need Neon's direct string, without `-pooler`. Step 1.1 decides where it is kept.
