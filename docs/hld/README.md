@@ -44,7 +44,7 @@ Before upgrading TypeScript or ESLint, run `npm view eslint-config-next peerDepe
 
 - Variables are listed in `src/server/parse-env.ts` and `.env.example`. Add one only when the step that needs it is built.
 - The check runs when the server starts, in the Node.js runtime. A bad variable stops the app and shows its name and the problem, never its value.
-- The build does not run the check, so CI needs no secrets. Call `getEnv()` inside a function, never while a file is being imported.
+- `npm run build` does not run the check, so CI needs no secrets. The Vercel build does: see Deployment. Call `getEnv()` inside a function, never while a file is being imported.
 - Only `src/server/env.ts` reads app variables from `process.env`. It is server only, and lint blocks `process.env` elsewhere in `src`, which also rules out `NEXT_PUBLIC_` variables.
 
 ## Database
@@ -59,6 +59,19 @@ Before upgrading TypeScript or ESLint, run `npm view eslint-config-next peerDepe
 - Database tests use a real Postgres and the values in `.env.example`, never `.env.local`.
 - Test files run in parallel and share the database with `npm run dev`. A test may end only connections it opened, found by backend pid, never by name.
 - Inside `src`, only repositories and `src/server/db.ts` may import Prisma. Lint checks this.
+
+## Deployment
+
+Click list, rollback and safety rules: `docs/deploy.md`.
+
+- `vercel.json` sets the region and the build command. Only Vercel reads it, so local work and GitHub CI are unaffected.
+- Vercel runs `npm run build:vercel`: `scripts/check-deploy-env.mjs` first, then the normal build. The check calls `parseEnv`, so the rules exist once.
+- Functions run in Singapore, next to the database. Neon has no region in India.
+- The app uses Neon's pooled connection string. Previews use a second Neon project, so they never see real notes.
+- Each running copy of the app holds at most 5 connections and closes one after 5 idle seconds, everywhere.
+- `attachDatabasePool` keeps a Vercel function awake until its idle connections are closed. Outside Vercel it does nothing when a connection is released.
+- Anyone can call `/api/health` and keep the free database awake. Accepted for now. Revisit when the site is shared publicly.
+- ❓ Places in production logs point to compiled files, not our source. Revisit when a production error cannot be located from its request ID, route, type and code.
 
 ## Layers
 

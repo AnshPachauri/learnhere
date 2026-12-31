@@ -22,8 +22,9 @@ Status: ⬜ not started · 🔨 in progress · ✅ approved by Ansh
 | 0.3a | Local Postgres in Docker, Prisma config, empty contract, command guard rules | `npm run db:up` starts a healthy database and data survives `npm run db:down`; the checks fail when the generated contract files are out of date | ✅ |
 | 0.3b | `db.ts`, `GET /api/health`, database tests, CI | Returns `{ status: "ok", db: "up" }`; with the database stopped, 503 and `db: "down"` within 3 seconds; 20 calls against a silent database leave no stuck connections; CI starts the database with `npm run db:up`; with it off, `npm run check` says "run npm run db:up" | ✅ |
 | 0.4a | Error shape, error codes, one wrapper for every API route, safe logging, unknown API paths | An unknown API route returns `ROUTE_NOT_FOUND`; an unexpected error returns a generic 500 whose request ID is in the log, and its message is in neither | ✅ |
-| 0.4b | Layer rule and wrapper rule, with their tests | Importing Prisma from a page fails the checks; so does an API route without the wrapper, or with a route pattern that does not match its folder | 🔨 |
-| 0.5 | Vercel and Neon (Ansh connects the accounts) | The health check passes on the live URL; on Vercel, a missing or invalid variable fails the deployment, so a broken version never replaces a working one; GitHub CI still passes without secrets; places in production logs point to our source files and lines, not compiled chunks, and the source cannot be downloaded from the browser | ⬜ |
+| 0.4b | Layer rule and wrapper rule, with their tests | Importing Prisma from a page fails the checks; so does an API route without the wrapper, or with a route pattern that does not match its folder | ✅ |
+| 0.5a | Deployment code: Vercel region and build command, a variable check before the Vercel build, pool settings for Vercel, `docs/deploy.md` | `npm run build:vercel` fails on a missing or invalid variable without printing it; GitHub CI still passes without secrets; nothing changes in local work | ✅ |
+| 0.5b | Vercel and Neon (Ansh connects the accounts, after the PR is merged) | The health check passes on the live URL, also after the database has slept; a missing or invalid variable fails the deployment while the live site keeps working; a rollback and the way back were tried | ⬜ |
 
 ## HUB-01: Login and roles
 

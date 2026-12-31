@@ -4,7 +4,7 @@ Capture, understand, revise and teach, in one app.
 
 ## Status
 
-HUB-00B is in progress: the app has a home page, its checks and a config check at startup. `GET /api/health` shows whether the database is up. No login or notes yet.
+HUB-00B is in progress: the app has a home page, its checks and a config check at startup. `GET /api/health` shows whether the database is up. It is ready to deploy but not online yet. No login or notes yet.
 
 ## First-time setup
 
@@ -33,6 +33,7 @@ When a ticket's last step is approved, push the branch and open the PR yourself.
 | `docs/hld/` | Flows. The source of truth |
 | `docs/schema.md`, `docs/contracts/` | Data and API |
 | `docs/TICKETS.md` | Everything planned, in order |
+| [`docs/deploy.md`](docs/deploy.md) | Putting the app online, and rolling back |
 | `.claude/skills/` | Commands you type, such as `/build-ticket` |
 | `.claude/agents/` | Helpers with a fresh view: tests, code review, security review |
 | `.claude/hooks/` | Stops commits, pushes and destructive commands |
