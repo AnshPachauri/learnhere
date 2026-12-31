@@ -66,6 +66,7 @@ Before upgrading TypeScript or ESLint, run `npm view eslint-config-next peerDepe
 |---|---|---|
 | Pages and routes | `src/app` | HTTP in and out only |
 | Components | `src/components` | Screens |
+| HTTP | `src/server/http` | The wrapper every API route uses, and safe error logs |
 | Services | `src/server/services` | Rules and access checks |
 | Repositories | `src/server/repositories` | The only code that uses Prisma, through `src/server/db.ts` |
 | AI | `src/server/ai` | The only code that calls Claude |

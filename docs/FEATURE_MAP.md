@@ -11,3 +11,4 @@ One row per feature a person can use, with the cheapest real proof that it works
 | The local database keeps its data | `npm run db:up`, `npm run db:down` | Write a row, run `db:down` then `db:up`, read it back | HUB-00B |
 | Database types match the contract | Change `src/server/prisma/contract.prisma` | `npm run check:contract` fails until `npm run contract:emit` is run | HUB-00B |
 | The health check shows whether the database is up | `GET /api/health` | 200; run `npm run db:down`, get 503; run `npm run db:up`, get 200 again without restarting the app | HUB-00B |
+| API errors have one shape and never show why they happened | Open `/api/nope` | 404 `ROUTE_NOT_FOUND`, with the same ID in the body and the `X-Request-Id` header; `src/server/http/*.test.ts` | HUB-00B |

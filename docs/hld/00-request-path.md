@@ -22,5 +22,10 @@ flowchart TB
 
 - The user comes from the session only. Nothing in the path, query or body can change who is asking.
 - Services check access again. A route that forgets its check still cannot leak data, because repositories require `ownerId`.
-- Unexpected errors are logged with a request ID. The browser gets a generic message and that ID.
-- Logs never contain note text, emails, session values or keys.
+- Every API route is built with `apiRoute` from `src/server/http/api-route.ts`. It makes the request ID and turns errors into responses.
+- `ApiError` is for expected errors: it becomes its response and is not logged.
+- Any other error is logged with the request ID, method, route pattern, error type, safe error code and places in the code. The browser gets a generic message and that ID.
+- Logs never contain the error message, the real URL, the body, note text, emails, session values or keys. The same goes for every cause of the error.
+- In `next dev` the full error is also printed. A production build cannot turn this on.
+- `redirect()` and `notFound()` from Next.js pass through and are not logged. For a missing item in an API route, throw an `ApiError` instead: `notFound()` answers with an empty body.
+- Next.js answers `TRACE`, unusual methods and broken paths itself, before our code runs. Those answers have no error shape or ID.

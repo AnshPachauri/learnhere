@@ -12,7 +12,8 @@ async function loadApp(databaseUrl?: string) {
   const { getPool } = await import("../../../server/db");
   const { GET } = await import("./route");
   openPool = getPool();
-  return { GET, pool: openPool };
+  const callHealth = () => GET(new Request("http://localhost/api/health"));
+  return { callHealth, pool: openPool };
 }
 
 async function timed<T>(work: Promise<T>) {
@@ -41,8 +42,8 @@ afterEach(async () => {
 
 describe("GET /api/health", () => {
   test("says the database is up and is never cached", async () => {
-    const { GET } = await loadApp();
-    const response = await GET();
+    const { callHealth } = await loadApp();
+    const response = await callHealth();
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ status: "ok", db: "up" });
@@ -50,17 +51,17 @@ describe("GET /api/health", () => {
   });
 
   test("reuses its connection and gives it back", async () => {
-    const { GET, pool } = await loadApp();
-    await GET();
-    await GET();
+    const { callHealth, pool } = await loadApp();
+    await callHealth();
+    await callHealth();
 
     expect(pool.totalCount).toBe(1);
     expect(pool.idleCount).toBe(1);
   });
 
   test("recovers when the database drops its idle connection, and no other connection is touched", async () => {
-    const { GET, pool } = await loadApp();
-    await GET();
+    const { callHealth, pool } = await loadApp();
+    await callHealth();
     const own = await pool.query<{ pid: number }>("SELECT pg_backend_pid() AS pid");
     expect(pool.totalCount).toBe(1);
     const bystander = new Client({
@@ -74,7 +75,7 @@ describe("GET /api/health", () => {
     await bystander.query("SELECT pg_terminate_backend($1)", [own.rows[0]?.pid]);
     await dropped;
 
-    expect((await GET()).status).toBe(200);
+    expect((await callHealth()).status).toBe(200);
     expect((await bystander.query("SELECT 1 AS alive")).rows).toEqual([{ alive: 1 }]);
     await bystander.end();
   });
@@ -86,8 +87,8 @@ describe("GET /api/health", () => {
       "postgresql://learnhere:marker-secret@localhost:5433/learnhere?application_name=hidden-db",
     ],
   ])("hides every detail when %s", async (_case, url) => {
-    const { GET } = await loadApp(url);
-    const response = await GET();
+    const { callHealth } = await loadApp(url);
+    const response = await callHealth();
     const body = await response.text();
 
     expect(response.status).toBe(503);
@@ -101,11 +102,11 @@ describe("GET /api/health", () => {
     "20 calls to a database that is silent from %s share one connection, finish in 3 seconds and leave nothing open",
     async (silentFrom) => {
       const database = await startSilentPostgres(silentFrom);
-      const { GET, pool } = await loadApp(
+      const { callHealth, pool } = await loadApp(
         `postgresql://someone:marker-secret@127.0.0.1:${database.port}/hidden-db`,
       );
 
-      const { result, took } = await timed(Promise.all(Array.from({ length: 20 }, () => GET())));
+      const { result, took } = await timed(Promise.all(Array.from({ length: 20 }, callHealth)));
 
       expect(result.map((response) => response.status)).toEqual(Array(20).fill(503));
       expect(took).toBeLessThan(timeLimitWithMargin);

@@ -1,4 +1,6 @@
+import { safeErrorCode } from "./safe-error-code";
+
 export function describeDatabaseErrorCode(error: unknown): string {
-  const code = error instanceof Error && "code" in error ? error.code : undefined;
-  return typeof code === "string" && /^[A-Z0-9_]+$/.test(code) ? ` (${code})` : "";
+  const code = safeErrorCode(error);
+  return code ? ` (${code})` : "";
 }
