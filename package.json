@@ -1,0 +1,15 @@
+{
+  "name": "learnhere",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "validate:setup": "node scripts/validate-setup.mjs",
+    "scan:secrets": "node scripts/scan-secrets.mjs",
+    "test:setup": "node --test tests/setup/guard-command.test.mjs"
+  }
+}

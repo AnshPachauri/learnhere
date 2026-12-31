@@ -1,0 +1,64 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { findProblem } from "../../.claude/hooks/guard-command.mjs";
+
+const blocked = [
+  "git commit -m x",
+  "git add . && git commit -m x",
+  "git -C ../learnhere commit -m x",
+  "git push",
+  "git push -u origin feat/x",
+  "git push --force",
+  "gh pr create --draft",
+  "git restore src/app",
+  "git checkout -- src/app/page.tsx",
+  "git checkout .",
+  "git stash clear",
+  "git reset --hard HEAD~1",
+  "git clean -fd",
+  "gh pr merge 3",
+  "npx prisma migrate reset",
+  "npx prisma db push --accept-data-loss",
+  "npx prisma migrate deploy",
+  "vercel deploy --prod",
+  "cat .env",
+  "cat ./.env.local",
+  "Get-Content .env",
+  "rm -rf .git",
+  "rm -rf .",
+  "Remove-Item -Recurse -Force .git",
+];
+
+const allowed = [
+  "git status --short",
+  "git diff origin/main",
+  "git log --oneline -5",
+  "git switch -c feat/hub-02-notes",
+  "git checkout -b feat/x",
+  "git restore --staged src/app",
+  "npm run check",
+  "npx prisma migrate dev --name notes",
+  "cat .env.example",
+  "cat src/env.ts",
+  "rm -rf .next",
+  "rm -rf node_modules",
+  "gh pr view 3",
+];
+
+for (const command of blocked) test(`blocks: ${command}`, () => assert.ok(findProblem(command)));
+for (const command of allowed) test(`allows: ${command}`, () => assert.equal(findProblem(command), null));
+
+const hook = fileURLToPath(new URL("../../.claude/hooks/guard-command.mjs", import.meta.url));
+const runHook = (input) => spawnSync(process.execPath, [hook], { input, encoding: "utf8" });
+
+test("the hook exits with 2 and gives a reason when it blocks", () => {
+  const result = runHook(JSON.stringify({ tool_name: "Bash", tool_input: { command: "gh pr merge 3" } }));
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /merges/);
+});
+test("the hook exits with 0 for a normal command", () => {
+  assert.equal(runHook(JSON.stringify({ tool_name: "Bash", tool_input: { command: "npm run check" } })).status, 0);
+});
+test("the hook blocks when it cannot read its input", () => assert.equal(runHook("not json").status, 2));
