@@ -24,6 +24,8 @@
     "db:down": "docker compose down",
     "db:migrate": "node scripts/db-migrate.ts",
     "db:add-admin": "node scripts/db-add-admin.ts",
+    "db:migrate:neon": "node scripts/db-migrate-neon.ts",
+    "db:add-admin:neon": "node scripts/db-add-admin-neon.ts",
     "contract:emit": "DO_NOT_TRACK=1 prisma contract emit",
     "check:contract": "node scripts/check-contract.mjs",
     "check:migrations": "node scripts/check-migrations.ts"

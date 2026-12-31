@@ -35,7 +35,7 @@ One review round by default. Two for tickets marked HIGH RISK.
 
 - **HUB-02: Notes as blocks** (HIGH RISK)
   - Depends on: HUB-01
-  - First: the three deployment proofs left from step 0.5b, before any real note is stored.
+  - First: the rollback proof left from step 0.5b, before any real note is stored.
   - AC: create, read, edit, reorder and delete notes made of blocks (heading, text, code, LaTeX, Mermaid, image); autosave; every query checks the owner.
   - Tests: user A opening user B's note gets 404; two tabs saving the same note never lose work silently.
 

@@ -75,6 +75,8 @@ Before upgrading TypeScript or ESLint, run `npm view eslint-config-next peerDepe
 - The next migration: change the contract, run `npm run contract:emit`, then `npx prisma migration plan --from <newest migration> --name <what_changed>`. Read the SQL before applying it.
 - Local: `npm run db:migrate` and `npm run db:add-admin` accept only `localhost:5433/learnhere` or `learnhere_test`, without URL parameters. The database name also stops a tunnel to Neon. Claude may run both.
 - Neon: only Ansh runs it. When and how: `docs/deploy.md`.
+- The Neon string reaches Prisma through its environment, never as a command argument. Output from Prisma is filtered for the string, the user and the password, plain and encoded.
+- Once a migration has run on preview, it is never rewritten. A change is a new migration.
 - Every migration must also work with the version of the app that is live, because it runs before the merge.
 
 ## Deployment
@@ -82,7 +84,7 @@ Before upgrading TypeScript or ESLint, run `npm view eslint-config-next peerDepe
 Click list, rollback and safety rules: `docs/deploy.md`.
 
 - `vercel.json` sets the region and the build command. Only Vercel reads it, so local work and GitHub CI are unaffected.
-- Vercel runs `npm run build:vercel`: `scripts/check-deploy-env.mjs` first, then the normal build. The check calls `parseEnv`, then adds two rules for deployments only: not localhost, and `sslmode=verify-full`.
+- Vercel runs `npm run build:vercel`: `scripts/check-deploy-env.mjs` first, then the normal build. The check calls `parseEnv`, then adds rules for deployments only: not localhost, `sslmode=verify-full`, and the database name that belongs to `VERCEL_ENV`. If `VERCEL_ENV` is missing, the build fails.
 - Functions run in Singapore, next to the database. Neon has no region in India.
 - The app uses Neon's pooled connection string. Previews use a second Neon project, so they never see real notes.
 - Each running copy of the app holds at most 5 connections and closes one after 5 idle seconds, everywhere.

@@ -1,11 +1,15 @@
 import { Client } from "pg";
+import { safeErrorCode } from "../src/server/safe-error-code.ts";
 
 export async function connect(url: string): Promise<Client> {
-  const client = new Client({ connectionString: url, connectionTimeoutMillis: 3000 });
+  const client = new Client({ connectionString: url, connectionTimeoutMillis: 10_000 });
   try {
     await client.connect();
-  } catch {
-    throw new Error("Could not connect. If this is the local database, run npm run db:up first.");
+  } catch (error) {
+    const code = safeErrorCode(error) ?? "no code";
+    throw new Error(
+      `Could not connect (${code}). If this is the local database, run npm run db:up first.`,
+    );
   }
   return client;
 }

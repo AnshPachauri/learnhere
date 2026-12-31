@@ -20,10 +20,18 @@ const inputSchema = z.object({
 
 export type AdminInput = z.infer<typeof inputSchema>;
 
-function parseInput(input: AdminInput): AdminInput {
+export function parseAdmin(input: AdminInput): AdminInput {
   const result = inputSchema.safeParse(input);
   if (result.success) return result.data;
   throw new Error(result.error.issues.map(({ message }) => message).join("\n"));
+}
+
+export function alreadyAdmin(email: string): string {
+  return `${email} is already an admin. Nothing was changed.`;
+}
+
+export function needsPromote(email: string): string {
+  return `${email} exists as a USER. To make them an admin, run it again with --promote.`;
 }
 
 async function saveAdmin(client: Client, { email, name, promote }: AdminInput): Promise<string> {
@@ -44,8 +52,8 @@ async function saveAdmin(client: Client, { email, name, promote }: AdminInput): 
   const found = await client.query("SELECT 1 FROM users WHERE email = $1 AND role = 'ADMIN'", [
     email,
   ]);
-  if (found.rowCount === 1) return `${email} is already an admin. Nothing was changed.`;
-  throw new Error(`${email} exists as a USER. To make them an admin, run it again with --promote.`);
+  if (found.rowCount === 1) return alreadyAdmin(email);
+  throw new Error(needsPromote(email));
 }
 
 function loginAdvice(email: string): string {
@@ -62,7 +70,7 @@ function loginAdvice(email: string): string {
 }
 
 export async function addAdmin(url: string, input: AdminInput): Promise<string> {
-  const admin = parseInput(input);
+  const admin = parseAdmin(input);
   const client = await connect(url);
   try {
     return `${await saveAdmin(client, admin)}\n${loginAdvice(admin.email)}`;

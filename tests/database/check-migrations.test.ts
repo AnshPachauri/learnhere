@@ -1,16 +1,8 @@
 import { spawnSync } from "node:child_process";
-import {
-  cpSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
+import { addNicknameToContract, copyProject } from "../helpers/project-copy";
 
 const cliTimeoutMs = 30_000;
 const checkScript = resolve("scripts/check-migrations.ts");
@@ -21,11 +13,7 @@ const withoutNetwork =
 let project: string;
 
 beforeEach(() => {
-  project = mkdtempSync(join(tmpdir(), "learnhere-migrations-"));
-  for (const path of ["prisma.config.ts", "package.json", "src/server/prisma", "migrations"]) {
-    cpSync(path, join(project, path), { recursive: true });
-  }
-  symlinkSync(resolve("node_modules"), join(project, "node_modules"));
+  project = copyProject();
 });
 
 afterEach(() => rmSync(project, { recursive: true, force: true }));
@@ -61,9 +49,7 @@ function runPrisma(...input: string[]): void {
 }
 
 function addNickname(): void {
-  edit("src/server/prisma/contract.prisma", (text) =>
-    text.replace("  name      String\n", "  name      String\n  nickname  String?\n"),
-  );
+  addNicknameToContract(project);
   runPrisma("contract", "emit");
 }
 

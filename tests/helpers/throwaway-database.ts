@@ -5,29 +5,54 @@ import { createDatabaseIfMissing, testDatabaseUrl, withDatabase } from "./test-d
 
 const overlapLimitMs = 15_000;
 
-async function dropDatabase(name: string): Promise<void> {
+const randomName = () => `learnhere_test_${randomUUID().replaceAll("-", "")}`;
+
+async function runAsAdmin(query: string): Promise<void> {
   const admin = new Client(withDatabase(testDatabaseUrl, "postgres"));
   await admin.connect();
   try {
-    await admin.query(`DROP DATABASE IF EXISTS ${admin.escapeIdentifier(name)} WITH (FORCE)`);
+    await admin.query(query);
   } finally {
     await admin.end();
   }
 }
 
 export async function createThrowawayDatabase() {
-  const name = `learnhere_test_${randomUUID().replaceAll("-", "")}`;
+  const name = randomName();
   const url = withDatabase(testDatabaseUrl, name);
   await createDatabaseIfMissing(name);
   const client = new Client(url);
   await client.connect();
 
   return {
+    name,
     url,
     client,
     drop: async () => {
       await client.end();
-      await dropDatabase(name);
+      await runAsAdmin(`DROP DATABASE IF EXISTS "${name}" WITH (FORCE)`);
+    },
+  };
+}
+
+export async function createDatabaseWithOwnLogin() {
+  const database = await createThrowawayDatabase();
+  const { client, name } = database;
+  const user = randomName();
+  const password = `p@ss/${randomUUID()}`;
+  await client.query(`CREATE ROLE "${user}" LOGIN PASSWORD ${client.escapeLiteral(password)}`);
+  await client.query(`ALTER DATABASE "${name}" OWNER TO "${user}"`);
+  const url = new URL(database.url);
+  url.username = user;
+  url.password = password;
+
+  return {
+    ...database,
+    url: url.href,
+    secrets: [user, password, url.password],
+    drop: async () => {
+      await database.drop();
+      await runAsAdmin(`DROP ROLE IF EXISTS "${user}"`);
     },
   };
 }

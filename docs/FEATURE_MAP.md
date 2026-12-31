@@ -17,7 +17,9 @@ One row per feature a person can use, with the cheapest real proof that it works
 | The database refuses bad people data, whatever our code does | Any insert into `users` | `tests/database/users-table.test.ts` | HUB-01 |
 | Migrations reach the local database, whole or not at all | `npm run db:migrate` | Run it twice, both succeed; `tests/database/apply-migrations.test.ts` | HUB-01 |
 | Ansh can add an admin, and nobody is promoted by accident | `npm run db:add-admin -- <email> "<name>"` | `tests/database/add-admin.test.ts` | HUB-01 |
+| Ansh can migrate Neon and add an admin there, and sees everything before it happens | `npm run db:migrate:neon -- preview`, `npm run db:add-admin:neon -- preview <email> "<name>"` | `tests/database/neon-commands.test.ts`, `tests/database/migrate-with-confirmation.test.ts`; on Neon itself: the practice steps in `docs/deploy.md` | HUB-01 |
+| Database passwords never appear in command output | Paste a wrong string, or make a migration fail | `tests/database/terminal.test.ts`, `tests/database/migration-errors.test.ts` | HUB-01 |
 | A contract change without a migration is noticed | Change the contract and run the checks | `npm run check:migrations`; `tests/database/check-migrations.test.ts` | HUB-01 |
 | API errors have one shape and never show why they happened | Open `/api/nope` | 404 `ROUTE_NOT_FOUND`, with the same ID in the body and the `X-Request-Id` header; `src/server/http/*.test.ts` | HUB-00B |
 | Code cannot skip a layer or the API wrapper | Import Prisma in a page, or write a route without `apiRoute` | `npm run check` fails and says what to use instead; `npm run test:setup` | HUB-00B |
-| A deployment without a valid `DATABASE_URL` fails before it is built | Deploy on Vercel | `tests/setup/deploy.test.mjs`; without the variable, `npm run build:vercel` stops and names it. On Vercel itself: step 0.5b | HUB-00B |
+| A deployment without a valid `DATABASE_URL`, or with the other environment's database, fails before it is built | Deploy on Vercel | `tests/setup/deploy.test.mjs`; without the variable, `npm run build:vercel` stops and names it. On Vercel itself: step 0.5b | HUB-00B |
