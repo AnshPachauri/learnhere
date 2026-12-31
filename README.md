@@ -15,7 +15,7 @@ You need Node 26, Docker, Git and Claude Code. `.nvmrc` pins the version: run `f
 1. Clone the repo and run `npm ci`.
 2. Start Docker, then run `npm run db:up`. It ends with `Healthy`.
 3. Run `npm run check`. Every line should say `ok`.
-4. Run `cp .env.example .env.local`, then `npm run dev`, and open http://localhost:3000.
+4. Run `cp .env.example .env.local`, then `npm run db:migrate` to create the tables. Start the app with `npm run dev` and open http://localhost:3000.
 5. Open Claude Code in this folder and trust the folder when asked.
 6. Run `/build-ticket` with the ticket ID. It shows a plan and waits for you.
 

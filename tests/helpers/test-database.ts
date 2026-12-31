@@ -1,12 +1,12 @@
 import { readFileSync } from "node:fs";
 import { parseEnv } from "node:util";
 import { Client } from "pg";
+import { assertLocalDatabase } from "../../scripts/local-database.ts";
 
-const testServer = "localhost:5433";
 const testDatabase = "learnhere_test";
 const creationLock = 5433;
 
-function withDatabase(url: string, name: string): string {
+export function withDatabase(url: string, name: string): string {
   const changed = new URL(url);
   changed.pathname = `/${name}`;
   return changed.href;
@@ -18,9 +18,7 @@ export const testDatabaseUrl = withDatabase(
 );
 
 export function assertTestDatabase(url: string): void {
-  const { host, pathname, search } = new URL(url);
-  if (host === testServer && pathname === `/${testDatabase}` && search === "") return;
-  throw new Error(`Tests only run against ${testServer}/${testDatabase}, without URL parameters`);
+  assertLocalDatabase(url, [testDatabase]);
 }
 
 export async function createDatabaseIfMissing(name: string): Promise<void> {

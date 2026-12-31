@@ -15,10 +15,10 @@ Postgres through Prisma. This file is agreed first; the Prisma schema follows it
 | Field | Notes |
 |---|---|
 | `id` | |
-| `email` | unique, stored lowercase |
-| `googleId` | unique, empty until the first login; Google's ID for the account, never replaced by a login |
-| `name` | |
-| `role` | `ADMIN` or `USER`, default `USER` |
+| `email` | unique; the database refuses capitals, spaces and an empty value |
+| `googleId` | unique; no value until the first login, never an empty text; Google's ID for the account, never replaced by a login |
+| `name` | the database refuses an empty or blank name |
+| `role` | `ADMIN` or `USER`, default `USER`; the database refuses anything else |
 | `createdAt` | |
 
 ## `sessions` ✅

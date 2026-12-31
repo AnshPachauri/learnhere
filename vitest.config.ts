@@ -11,7 +11,11 @@ export default defineConfig({
     },
   },
   test: {
-    include: ["src/**/*.test.{ts,tsx}", "tests/helpers/**/*.test.ts"],
+    include: [
+      "src/**/*.test.{ts,tsx}",
+      "tests/helpers/**/*.test.ts",
+      "tests/database/**/*.test.ts",
+    ],
     env: { DATABASE_URL: testDatabaseUrl },
     globalSetup: ["tests/helpers/require-database.ts"],
   },

@@ -94,6 +94,8 @@ const allowed = [
   "npx prisma contract emit",
   "npm run db:up",
   "npm run db:down",
+  "npm run db:migrate",
+  'npm run db:add-admin -- a@gmail.com "A"',
   "docker compose up -d --wait",
   "docker compose down",
   "docker compose down && node -v",
@@ -107,6 +109,10 @@ const allowed = [
 
 for (const command of blocked) test(`blocks: ${command}`, () => assert.ok(findProblem(command)));
 for (const command of allowed) test(`allows: ${command}`, () => assert.equal(findProblem(command), null));
+
+test("the reason for blocking a raw migrate command names the safe one", () => {
+  assert.match(findProblem("npx prisma db migrate"), /npm run db:migrate/);
+});
 
 const hook = fileURLToPath(new URL("../../.claude/hooks/guard-command.mjs", import.meta.url));
 const runHook = (input) => spawnSync(process.execPath, [hook], { input, encoding: "utf8" });

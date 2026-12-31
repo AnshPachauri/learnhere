@@ -59,18 +59,21 @@ Before upgrading TypeScript or ESLint, run `npm view eslint-config-next peerDepe
 - Waiting for a connection takes at most 3 seconds. A connection may be used for at most 5 seconds ✅, counted from the moment it is asked for. That includes waiting for a free one, and every query of a transaction together.
 - At the limit our pool closes the connection. Prisma's driver would give it back to the pool like a healthy one, so the pool cannot leave this to Prisma.
 - The limit stops our waiting. Postgres may still finish the query, so a save that timed out may have worked, and repeating a save must be safe.
-- ❓ Known gap: Prisma first tests a connection that was idle for over 1 second. If the database went silent in that time, Prisma takes a second connection with its own limit, and the call fails after about 8 seconds instead of 5.
+- Known limit, accepted: Prisma first tests a connection that was idle for over 1 second. If the database went silent in that time, that test uses the 5 seconds, then Prisma tries a new connection for 3 more, so the call fails after about 8 seconds. It is rare, it always ends and it leaves no stuck connection. Closing idle connections after 1 second would avoid it, but most clicks would then open a new connection.
 - Migrations do not use the app's pool, and the 5 seconds do not apply to them.
 - Health checks that arrive together share one connection. The limit of 3 seconds covers connecting and the query, and a connection that fails or times out is closed, not reused.
 - Logs show at most the database error code, never the host, user, password or message.
-- Database tests use a real Postgres, never `.env.local`. They have their own database, `learnhere_test`, in the same container. The test run creates it, and refuses any other address before it connects ✅.
+- Database tests use a real Postgres, never `.env.local`. They have their own database, `learnhere_test`, in the same container. The test run creates it, applies the migrations, and refuses any other address before it connects ✅.
 - Test files run in parallel and share `learnhere_test`. A test may end only connections it opened, found by backend pid, never by name.
 - Inside `src`, only repositories and `src/server/db.ts` may import Prisma. Lint checks this.
 
 ### Migrations ✅ (built in steps 1.1b and 1.1c)
 
 - Every schema change is a migration in `migrations/`, committed with the contract. One run is one transaction: all of it is applied, or nothing.
-- Local: `npm run db:migrate` works only on a database on this machine. Claude may run it.
+- Runs that start together wait for each other, through our own database lock around Prisma. Prisma's lock is not enough: it plans before it locks, so both runs would record the migration.
+- `npm run check` fails when the newest migration does not end at the current contract, when two migrations are both the newest, or when the SQL was edited by hand. It needs no database and no network. Prisma's own `migration check` notices only the last one.
+- The next migration: change the contract, run `npm run contract:emit`, then `npx prisma migration plan --from <newest migration> --name <what_changed>`. Read the SQL before applying it.
+- Local: `npm run db:migrate` and `npm run db:add-admin` accept only `localhost:5433/learnhere` or `learnhere_test`, without URL parameters. The database name also stops a tunnel to Neon. Claude may run both.
 - Neon: only Ansh runs it. When and how: `docs/deploy.md`.
 - Every migration must also work with the version of the app that is live, because it runs before the merge.
 

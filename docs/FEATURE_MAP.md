@@ -14,6 +14,10 @@ One row per feature a person can use, with the cheapest real proof that it works
 | The health check shows whether the database is up | `GET /api/health` | 200; run `npm run db:down`, get 503; run `npm run db:up`, get 200 again without restarting the app | HUB-00B |
 | Tests never touch the development database | `npm run test`, also while `npm run dev` is running | `tests/helpers/test-database.test.ts` | HUB-01 |
 | A database that stops answering cannot hang the app | Any database query | `src/server/db-time-limit.test.ts` | HUB-01 |
+| The database refuses bad people data, whatever our code does | Any insert into `users` | `tests/database/users-table.test.ts` | HUB-01 |
+| Migrations reach the local database, whole or not at all | `npm run db:migrate` | Run it twice, both succeed; `tests/database/apply-migrations.test.ts` | HUB-01 |
+| Ansh can add an admin, and nobody is promoted by accident | `npm run db:add-admin -- <email> "<name>"` | `tests/database/add-admin.test.ts` | HUB-01 |
+| A contract change without a migration is noticed | Change the contract and run the checks | `npm run check:migrations`; `tests/database/check-migrations.test.ts` | HUB-01 |
 | API errors have one shape and never show why they happened | Open `/api/nope` | 404 `ROUTE_NOT_FOUND`, with the same ID in the body and the `X-Request-Id` header; `src/server/http/*.test.ts` | HUB-00B |
 | Code cannot skip a layer or the API wrapper | Import Prisma in a page, or write a route without `apiRoute` | `npm run check` fails and says what to use instead; `npm run test:setup` | HUB-00B |
 | A deployment without a valid `DATABASE_URL` fails before it is built | Deploy on Vercel | `tests/setup/deploy.test.mjs`; without the variable, `npm run build:vercel` stops and names it. On Vercel itself: step 0.5b | HUB-00B |

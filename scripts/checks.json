@@ -3,6 +3,7 @@
   { "name": "secrets", "script": "scan:secrets" },
   { "name": "setup tests", "script": "test:setup" },
   { "name": "database contract", "script": "check:contract" },
+  { "name": "migrations", "script": "check:migrations" },
   { "name": "format", "script": "format:check" },
   { "name": "lint", "script": "lint" },
   { "name": "types", "script": "types" },

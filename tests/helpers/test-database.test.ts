@@ -28,11 +28,13 @@ test.each([
   expect(connect).not.toHaveBeenCalled();
 });
 
-test("the app code under test is connected to the test database", async () => {
-  const { rows } = await getPool().query("SELECT current_database() AS name");
+test("the app code under test is connected to the test database, which has the tables", async () => {
+  const { rows } = await getPool().query(
+    "SELECT current_database() AS name, to_regclass('users')::text AS users",
+  );
   await getPool().end();
 
-  expect(rows).toEqual([{ name: "learnhere_test" }]);
+  expect(rows).toEqual([{ name: "learnhere_test", users: "users" }]);
 });
 
 test("test runs that start together can all create the same database", async () => {
