@@ -58,19 +58,28 @@ Before upgrading TypeScript or ESLint, run `npm view eslint-config-next peerDepe
 - Logs show at most the database error code, never the host, user, password or message.
 - Database tests use a real Postgres and the values in `.env.example`, never `.env.local`.
 - Test files run in parallel and share the database with `npm run dev`. A test may end only connections it opened, found by backend pid, never by name.
-- Inside `src`, only repositories and `src/server/db.ts` may import Prisma. Step 0.4 turns this into a check.
+- Inside `src`, only repositories and `src/server/db.ts` may import Prisma. Lint checks this.
 
 ## Layers
 
-| Layer | Folder | Does |
-|---|---|---|
-| Pages and routes | `src/app` | HTTP in and out only |
-| Components | `src/components` | Screens |
-| HTTP | `src/server/http` | The wrapper every API route uses, and safe error logs |
-| Services | `src/server/services` | Rules and access checks |
-| Repositories | `src/server/repositories` | The only code that uses Prisma, through `src/server/db.ts` |
-| AI | `src/server/ai` | The only code that calls Claude |
-| Shared | `src/shared` | Zod schemas, types, error codes |
+| Layer | Folder | Does | May import, besides its own folder |
+|---|---|---|---|
+| Pages and routes | `src/app` | HTTP in and out only | components, HTTP, services, shared |
+| Components | `src/components` | Screens | shared |
+| HTTP | `src/server/http` | The wrapper every API route uses, and safe error logs | shared, server helpers |
+| Services | `src/server/services` | Rules and access checks | repositories, AI, shared, server helpers |
+| AI | `src/server/ai` | The only code that calls Claude | repositories, shared, server helpers; the Claude SDK |
+| Repositories | `src/server/repositories` | The only code that uses Prisma, through `src/server/db.ts` | `db.ts`, shared, server helpers; Prisma and `pg` |
+| Database | `src/server/db.ts` | The connection pool and Prisma client | contract files, server helpers; Prisma and `pg` |
+| Contract files | `src/server/prisma` | The database contract and its generated files | nothing |
+| Server helpers | other files directly in `src/server` | Config and small helpers | shared |
+| Shared | `src/shared` | Zod schemas, types, error codes | nothing |
+| Startup | `src/instrumentation.ts` | Checks before the server starts | server helpers |
+
+- Lint enforces this table, for every kind of import, through `eslint-rules/layers.mjs`. Change the table, the rule and `tests/setup/layer-rule.test.mjs` together.
+- A `src` file outside these folders fails lint. Imports use relative paths. Test files are free to import anything.
+- Every `route.ts` uses `apiRoute`, with the pattern of its own folder. `eslint-rules/api-route.mjs` checks this.
+- `eslint-disable` comments have no effect in this project.
 
 ## How to write one
 

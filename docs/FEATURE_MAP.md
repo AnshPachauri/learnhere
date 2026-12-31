@@ -12,3 +12,4 @@ One row per feature a person can use, with the cheapest real proof that it works
 | Database types match the contract | Change `src/server/prisma/contract.prisma` | `npm run check:contract` fails until `npm run contract:emit` is run | HUB-00B |
 | The health check shows whether the database is up | `GET /api/health` | 200; run `npm run db:down`, get 503; run `npm run db:up`, get 200 again without restarting the app | HUB-00B |
 | API errors have one shape and never show why they happened | Open `/api/nope` | 404 `ROUTE_NOT_FOUND`, with the same ID in the body and the `X-Request-Id` header; `src/server/http/*.test.ts` | HUB-00B |
+| Code cannot skip a layer or the API wrapper | Import Prisma in a page, or write a route without `apiRoute` | `npm run check` fails and says what to use instead; `npm run test:setup` | HUB-00B |

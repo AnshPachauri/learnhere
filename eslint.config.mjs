@@ -1,6 +1,8 @@
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTypescript from "eslint-config-next/typescript";
 import { defineConfig, globalIgnores } from "eslint/config";
+import apiRoute from "./eslint-rules/api-route.mjs";
+import layers from "./eslint-rules/layers.mjs";
 
 export default defineConfig([
   globalIgnores([
@@ -10,6 +12,7 @@ export default defineConfig([
     "next-env.d.ts",
     "src/server/prisma/contract.d.ts",
   ]),
+  { linterOptions: { noInlineConfig: true } },
   ...nextVitals,
   ...nextTypescript,
   {
@@ -32,5 +35,15 @@ export default defineConfig([
         },
       ],
     },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["**/*.test.{ts,tsx}"],
+    plugins: { learnhere: { rules: { layers, "api-route": apiRoute } } },
+    rules: { "learnhere/layers": "error" },
+  },
+  {
+    files: ["src/app/**/route.{ts,tsx}"],
+    rules: { "learnhere/api-route": "error" },
   },
 ]);

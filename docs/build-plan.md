@@ -21,9 +21,9 @@ Status: ⬜ not started · 🔨 in progress · ✅ approved by Ansh
 | 0.2 | Environment config checked with Zod | A missing variable stops the app with a clear message that never prints a value | ✅ |
 | 0.3a | Local Postgres in Docker, Prisma config, empty contract, command guard rules | `npm run db:up` starts a healthy database and data survives `npm run db:down`; the checks fail when the generated contract files are out of date | ✅ |
 | 0.3b | `db.ts`, `GET /api/health`, database tests, CI | Returns `{ status: "ok", db: "up" }`; with the database stopped, 503 and `db: "down"` within 3 seconds; 20 calls against a silent database leave no stuck connections; CI starts the database with `npm run db:up`; with it off, `npm run check` says "run npm run db:up" | ✅ |
-| 0.4a | Error shape, error codes, one wrapper for every API route, safe logging, unknown API paths | An unknown API route returns `ROUTE_NOT_FOUND`; an unexpected error returns a generic 500 whose request ID is in the log, and its message is in neither | 🔨 |
-| 0.4b | Layer rule and wrapper rule, with their tests | Importing Prisma from a page fails the checks; so does an API route without the wrapper, or with a route pattern that does not match its folder | ⬜ |
-| 0.5 | Vercel and Neon (Ansh connects the accounts) | The health check passes on the live URL; on Vercel, a missing or invalid variable fails the deployment, so a broken version never replaces a working one; GitHub CI still passes without secrets | ⬜ |
+| 0.4a | Error shape, error codes, one wrapper for every API route, safe logging, unknown API paths | An unknown API route returns `ROUTE_NOT_FOUND`; an unexpected error returns a generic 500 whose request ID is in the log, and its message is in neither | ✅ |
+| 0.4b | Layer rule and wrapper rule, with their tests | Importing Prisma from a page fails the checks; so does an API route without the wrapper, or with a route pattern that does not match its folder | 🔨 |
+| 0.5 | Vercel and Neon (Ansh connects the accounts) | The health check passes on the live URL; on Vercel, a missing or invalid variable fails the deployment, so a broken version never replaces a working one; GitHub CI still passes without secrets; places in production logs point to our source files and lines, not compiled chunks, and the source cannot be downloaded from the browser | ⬜ |
 
 ## HUB-01: Login and roles
 
@@ -43,8 +43,8 @@ Design: `docs/hld/02-notes.md`
 | Step | What | Done when | Status |
 |---|---|---|---|
 | 2.1 | Tables, block types and limits | Each block type accepts good content and refuses bad content | ⬜ |
-| 2.2 | Create and list notes | Only my notes are listed; paging never repeats or skips one | ⬜ |
-| 2.3 | Open one note | Another user's note → 404 | ⬜ |
+| 2.2 | Create and list notes | Only my notes are listed; paging never repeats or skips one; a request body that is not valid JSON gets 400 `VALIDATION_ERROR`, not a 500 | ⬜ |
+| 2.3 | Open one note | Another user's note → 404; `apiRoute` passes route parameters, such as the note ID, to the handler | ⬜ |
 | 2.4 | Save the draft with a revision number | Two tabs saving from the same revision: one wins, the other gets `DRAFT_CONFLICT` and both texts survive | ⬜ |
 | 2.5 | Delete and undo | Deleted notes leave every list; undo brings back the exact note | ⬜ |
 | 2.6 | Plain editing screen with autosave | Text survives a refresh; going offline shows "not saved" and saves once back online | ⬜ |
