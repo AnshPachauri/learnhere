@@ -7,10 +7,10 @@ The source of truth for flows. Names follow `docs/schema.md` and `docs/contracts
 | File | Component | Ticket | Status |
 |---|---|---|---|
 | `docs/hld/00-request-path.md` | What every request goes through | HUB-00B | ✅ errors and logs · 🟡 origin, login, input |
-| `docs/hld/01-auth.md` | Login and roles | HUB-01 | ✅ |
-| `docs/hld/02-notes.md` | Notes, blocks, autosave | HUB-02 | 🟡 |
-| Editor, versions, search, whiteboard, backup | | HUB-03 to 07 | ⬜ |
-| `docs/hld/10-ai.md` | `runAI()`, the note pipeline, tasks and tools | HUB-10 | 🟡 |
+| `docs/hld/01-auth.md` | Login and roles; signing up later | HUB-01, 08B | ✅ |
+| `docs/hld/02-notes.md` | Page tree, blocks, saving, images, publishing, import | HUB-02 to 04B, 09 | 🟡 |
+| Search, whiteboard, backup, limits, account deletion | | HUB-05 to 08B | ⬜ |
+| `docs/hld/10-ai.md` | `runAI()`, Keep, chat, video to notes, Build with Claude | HUB-10 to 16, 34 | 🟡 |
 | Live boards and replay | | HUB-31 to 33 | ⬜ |
 
 ## Stack
@@ -24,10 +24,13 @@ The source of truth for flows. Names follow `docs/schema.md` and `docs/contracts
 | Tests | Vitest | ✅ |
 | Screen tests | Playwright | 🟡 |
 | Hosting | Vercel | ✅ |
-| Whiteboard | Excalidraw | 🟡 |
+| Whiteboard | Excalidraw | ✅ |
 | Login | Google, through `openid-client`; our own `sessions` table | ✅ |
-| Styling | | ❓ step 1.2a |
-| File storage, note editor | | ❓ |
+| Look | `docs/design.md` | ✅ |
+| How styles are written | | ❓ step 1.2c |
+| Page editor | a maintained library | ❓ HUB-02B |
+| Image storage | | ❓ HUB-03C |
+| Board layout, live connections | | ❓ HUB-34, HUB-32 |
 
 ### Why these choices
 

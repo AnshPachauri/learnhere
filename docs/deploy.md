@@ -114,11 +114,11 @@ Then they show the host, the database and what would happen, with the full SQL o
 
 ### A way back for the data
 
-A migration that succeeds can still damage data, and rolling back the code does not repair that. The free plan offers two ways back ([plans](https://neon.com/docs/introduction/plans), read on 31 December 2026):
+A migration that succeeds can still damage data, and rolling back the code does not repair that. The free plan offers two ways back ([plans](https://neon.com/docs/introduction/plans) and [how long a snapshot is kept](https://neon.com/docs/guides/backup-restore#snapshot-retention), read on 31 December 2026):
 
 | | History | Snapshot |
 |---|---|---|
-| Reaches back | 6 hours, at most 1 GB of changes | to the moment it was made; it does not expire |
+| Reaches back | 6 hours, at most 1 GB of changes | to the moment it was made. A manual snapshot never expires, unless you give it an end date |
 | How many | always on | 1 on the free plan |
 | Use it when | the damage is noticed within 6 hours | it is noticed later, or the history is not enough |
 
@@ -136,7 +136,7 @@ To go back:
 3. Neon keeps the damaged data as a second branch, and [the connection string stays the same](https://neon.com/docs/introduction/branch-restore). Lost notes can be copied from that branch. Delete it afterwards.
 4. Roll back the code too, with the steps in "Rolling back", if it needs the new tables.
 
-After a snapshot restore, Neon does not offer the 6-hour history on that branch. Both ways live inside Neon; a copy outside it is the daily backup in HUB-07.
+After a snapshot restore, Neon does not offer the 6-hour history on that branch. Both ways live inside Neon; a copy outside it is the daily backup in HUB-07B.
 
 ❓ Not tried yet. Practise one restore on `learnhere-preview` in step 2.0, before real notes are stored.
 

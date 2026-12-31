@@ -33,6 +33,7 @@ When a ticket's last step is approved, push the branch and open the PR yourself.
 | `CLAUDE.local.md` | Ansh's personal rules and always-loaded docs. Not in Git |
 | `docs/build-plan.md` | Small steps, each with a "done when" |
 | `docs/hld/` | Flows. The source of truth |
+| `docs/design.md` | Colours, font and rules for every screen |
 | `docs/schema.md`, `docs/contracts/` | Data and API |
 | `docs/TICKETS.md` | Everything planned, in order |
 | [`docs/deploy.md`](docs/deploy.md) | Putting the app online, and rolling back |

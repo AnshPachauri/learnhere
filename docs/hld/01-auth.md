@@ -17,9 +17,9 @@ flowchart TB
     verified -->|"no"| refused[\"/login?error=refused"\]
     verified -->|"yes"| byId{"googleId in users?"}
     byId -->|"yes"| make["Create a session with a new token"]
-    byId -->|"no"| byEmail{"email in users, without a googleId?"}
-    byEmail -->|"no"| refused
-    byEmail -->|"yes"| authority{"Google is the authority for this email?"}
+    byId -->|"no"| byEmail{"email in users?"}
+    byEmail -->|"no, or yes with another googleId"| refused
+    byEmail -->|"yes, without a googleId"| authority{"Google is the authority for this email?"}
     authority -->|"no"| refused
     authority -->|"yes"| save["Save the googleId"]
     save --> make
@@ -40,19 +40,19 @@ flowchart TB
 
 - Login uses Google through `openid-client`, with PKCE, state and nonce. We ask Google only for `openid`, `email` and `profile`.
 - One login page for everyone. The role decides what they can do.
-- Public signup is off: an unknown email never creates a row.
+- An unknown email is always refused and never creates a row. There is no setting for this in the code. Signing up comes in HUB-08B; see below.
 - An email that Google has not verified is always refused.
 - Once a user has a `googleId`, only that Google account gets in. Another account with the same email is refused.
 - Every refusal looks the same to the visitor, so the page does not reveal which emails exist. The log has the reason, never the email.
 - The admin is added by a command that Ansh runs. No API can set a role.
-- Hiding a button is only for a cleaner screen. The server decides.
+- A Claude feature is shown to other users with a lock and "You are not the admin". The lock is only the screen. The server decides.
 - After login, only paths inside our own site are allowed as the return page.
 
 ## The first login ✅
 
 After the first login we trust the `googleId`. The first login itself trusts the email, so it needs more than `email_verified`. Someone can make a Google account with an address from another provider. Google checked that address once, but [says it may have changed hands since](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token).
 
-A new `googleId` is saved only when Google is the authority for the email:
+A new `googleId` is added to an **existing** user only when Google is the authority for the email:
 
 | Email in the ID token | `email_verified` | `hd` | First login |
 |---|---|---|---|
@@ -98,11 +98,21 @@ A new `googleId` is saved only when Google is the authority for the email:
 - Opening the callback twice: the login cookie is gone, so the answer is `expired` and no second session is made.
 - Google is down: a clear message, and no half-made session.
 
+## Signing up, later ✅ (HUB-08B)
+
+Nothing here is built before HUB-08B.
+
+- A server setting, off by default. Turning it off again keeps the accounts that exist.
+- On: an unknown, verified email creates a user with role `USER`, always. It does not need the table in "The first login", because it opens nobody's existing account.
+- An email that is already in `users` still follows that table.
+- "New accounts are not open yet" and "LearnHere is full right now" may be shown. The person has just proven to Google that the email is theirs, so this reveals nothing about others. Every other refusal still looks the same.
+- Two first logins of one person at once: the database keeps `googleId` and `email` unique. One request creates the user, the other finds it, and both are logged in.
+- Someone may sign up with an old address that now belongs to another person. So `--promote` refuses an account that signed itself up, unless Google is the authority for its email.
+
 ## Known limit
 
 Google does not allow wildcards in return addresses, so login does not work on Vercel preview URLs. It is tested locally and on the live site.
 
 ## Open questions ❓
 
-1. Which variables hold the Google keys and our own address, and how do previews start without them? Decide in the plan for step 1.2b.
-2. Styling and the look of the login page. Decide in step 1.2a.
+They are listed under HUB-01 in `docs/TICKETS.md`, with the step that needs each one.
