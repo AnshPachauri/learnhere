@@ -13,4 +13,18 @@ export default defineConfig([
       "@typescript-eslint/no-non-null-assertion": "error",
     },
   },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/server/env.ts", "src/instrumentation.ts"],
+    rules: {
+      "no-restricted-properties": [
+        "error",
+        {
+          object: "process",
+          property: "env",
+          message: "Use getEnv() from src/server/env.ts, on the server only.",
+        },
+      ],
+    },
+  },
 ]);

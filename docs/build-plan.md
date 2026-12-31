@@ -17,11 +17,11 @@ Status: ⬜ not started · 🔨 in progress · ✅ approved by Ansh
 
 | Step | What | Done when | Status |
 |---|---|---|---|
-| 0.1 | Next.js + TypeScript strict, lint, format, Vitest | A home page opens; `npm run check` also runs format, lint, types, tests and build | 🔨 |
-| 0.2 | Environment config checked with Zod | A missing variable stops the app with a clear message that never prints a value | ⬜ |
+| 0.1 | Next.js + TypeScript strict, lint, format, Vitest | A home page opens; `npm run check` also runs format, lint, types, tests and build | ✅ |
+| 0.2 | Environment config checked with Zod | A missing variable stops the app with a clear message that never prints a value | 🔨 |
 | 0.3 | Prisma + local Postgres, `GET /api/health` | Returns `{ status: "ok", db: "up" }`; with the database stopped, 503 and `db: "down"` | ⬜ |
 | 0.4 | Error shape, error codes and layer check | An unknown API route returns `ROUTE_NOT_FOUND`; importing Prisma from a page fails the checks | ⬜ |
-| 0.5 | Vercel and Neon (Ansh connects the accounts) | The health check passes on the live URL | ⬜ |
+| 0.5 | Vercel and Neon (Ansh connects the accounts) | The health check passes on the live URL; on Vercel, a missing or invalid variable fails the deployment, so a broken version never replaces a working one; GitHub CI still passes without secrets | ⬜ |
 
 ## HUB-01: Login and roles
 

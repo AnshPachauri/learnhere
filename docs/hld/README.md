@@ -37,6 +37,13 @@ The source of truth for flows. Names follow `docs/schema.md` and `docs/contracts
 
 Before upgrading TypeScript or ESLint, run `npm view eslint-config-next peerDependencies` and `npm view eslint-plugin-react peerDependencies`.
 
+## Configuration
+
+- Variables are listed in `src/server/parse-env.ts` and `.env.example`. Add one only when the step that needs it is built.
+- The check runs when the server starts, in the Node.js runtime. A bad variable stops the app and shows its name and the problem, never its value.
+- The build does not run the check, so CI needs no secrets. Call `getEnv()` inside a function, never while a file is being imported.
+- Only `src/server/env.ts` reads app variables from `process.env`. It is server only, and lint blocks `process.env` elsewhere in `src`, which also rules out `NEXT_PUBLIC_` variables.
+
 ## Layers
 
 | Layer | Folder | Does |

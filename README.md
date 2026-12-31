@@ -4,7 +4,7 @@ Capture, understand, revise and teach, in one app.
 
 ## Status
 
-HUB-00B is in progress: the app has a home page and its checks. No database or login yet.
+HUB-00B is in progress: the app has a home page, its checks and a config check at startup. No database or login yet.
 
 ## First-time setup
 
@@ -12,7 +12,7 @@ You need Node 26, Git and Claude Code. `.nvmrc` pins the version: run `fnm use` 
 
 1. Clone the repo and run `npm ci`.
 2. Run `npm run check`. Every line should say `ok`.
-3. Run `npm run dev` and open http://localhost:3000.
+3. Run `cp .env.example .env.local`, then `npm run dev`, and open http://localhost:3000.
 4. Open Claude Code in this folder and trust the folder when asked.
 5. Run `/build-ticket` with the ticket ID. It shows a plan and waits for you.
 
